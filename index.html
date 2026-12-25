@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#020202" />
+    <meta name="description" content="A playable stack of Shanghai field recordings and cement tiles." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'" />
+    <link rel="preload" href="/fonts/bitcount-grid-double-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="license" href="./fonts/OFL.txt" />
+    <link rel="license" href="./field/CREDITS.md" />
+    <link rel="license" href="./presets/CREDITS.md" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23020202'/%3E%3Cpath d='M16 4l11 6v12l-11 6-11-6V10z' fill='none' stroke='%23ffffff' stroke-width='1.2'/%3E%3Cpath d='M16 4v24M5 10l22 12M27 10L5 22' stroke='%23888888' stroke-width='0.7'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E" />
+    <title>Sonic Identity · Shanghai</title>
+  </head>
+  <body>
+    <div id="app">
+      <dialog id="account" aria-labelledby="account-title">
+        <div class="account-body">
+          <header>
+            <svg class="signal" viewBox="0 0 36 32" aria-hidden="true">
+              <path stroke-width="3" d="M3 14v4m5-10v16m5-21v26m5-18v10m5-16v22m5-17v12m5-8v4"/>
+            </svg>
+            <h2 id="account-title" tabindex="-1">Sign in</h2>
+            <button id="account-close" type="button" aria-label="Close account">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+          <p id="account-info" hidden></p>
+          <form id="credentials" method="dialog">
+            <label class="account-field">
+              <span>Username</span>
+              <input id="username" name="username" autocomplete="username" autocapitalize="none"
+                spellcheck="false" autocorrect="off" maxlength="24" enterkeyhint="next" required />
+            </label>
+            <div class="account-field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password"
+                maxlength="128" enterkeyhint="go" required />
+              <button id="reveal" type="button" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/>
+                </svg>
+              </button>
+            </div>
+            <p id="account-error" role="alert"></p>
+            <button class="primary" id="submit-account" type="submit">
+              <span>Sign in</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+            <div class="switch"><button type="button" id="switch-account">Sign up</button></div>
+          </form>
+          <div id="collection" hidden>
+            <button type="button" id="revisit" hidden>Visit saved palace <span>↗</span></button>
+            <details id="recordings" hidden>
+              <summary>My recordings <span id="take-count"></span></summary>
+              <div id="take-list"></div>
+            </details>
+          </div>
+          <button class="primary" type="button" id="sign-out" hidden>Sign out</button>
+          <button class="primary" type="button" id="guest" hidden>Preview</button>
+        </div>
+      </dialog>
+      <button id="profile" class="round" type="button" aria-label="Account" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-7.8 15-7.8 15 0"/>
+        </svg>
+      </button>
+      <div id="prologue">
+        <button id="skip-film" type="button" hidden>Skip
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 10 7-10 7zM19 5v14"/></svg>
+        </button>
+        <div id="reel">
+          <video id="film" playsinline preload="none" aria-label="Echo 07" disablepictureinpicture>
+            <source src="/intro/Echo-07-iPhone-Follow.mp4" data-follow type='video/mp4; codecs="avc1.640020, mp4a.40.2"' />
+            <source src="/intro/Echo-07-iPhone-Follow.webm" data-follow type='video/webm; codecs="vp9, opus"' />
+            <source src="/intro/Echo-07-light.mp4" data-height="720" type='video/mp4; codecs="avc1.64001f, mp4a.40.2"' />
+            <source src="/intro/Echo-07-2K.mp4" data-height="1440" type='video/mp4; codecs="avc1.640032, mp4a.40.2"' />
+            <source src="/intro/Echo-07.mp4" type='video/mp4; codecs="avc1.640028, mp4a.40.2"' />
+            <source src="/intro/Echo-07.webm" type='video/webm; codecs="vp9, opus"' />
+          </video>
+          <img id="end-frame" data-wide="./intro/Echo-07.webp" data-follow="./intro/Echo-07-iPhone-Follow.webp" alt="" decoding="async" fetchpriority="low" hidden />
+        </div>
+        <div id="overture">
+          <canvas id="wordmark" role="img" aria-label="Sonic Identity" data-echo="Shanghainese"></canvas>
+          <canvas id="glass" aria-hidden="true"></canvas>
+          <button id="sort" type="button" disabled>
+            <svg class="start-glyph" aria-hidden="true" viewBox="0 0 100 112">
+              <defs>
+                <linearGradient id="opal" x1=".1" y1=".1" x2=".85" y2=".9">
+                  <stop stop-color="#fff8ee" stop-opacity=".91" />
+                  <stop offset=".52" stop-color="#fff9f1" stop-opacity=".68" />
+                  <stop offset="1" stop-color="#f1eeff" stop-opacity=".53" />
+                </linearGradient>
+              </defs>
+              <path fill="url(#opal)" d="M 3 14 Q 3 -3 18 5 L 89 46 Q 106 56 89 66 L 18 107 Q 3 115 3 98 Z" />
+            </svg>
+            <span class="sort-label">Sort sounds</span>
+          </button>
+        </div>
+      </div>
+      <canvas id="stage" aria-hidden="true" aria-label="Shanghai sound tower. Tap a block to play or return it. Drag up to loop, down to reverse, onto a block to swap, or onto a dashed outline to stack. Escape resets."></canvas>
+      <div class="veil" aria-hidden="true"></div>
+      <section id="opening" aria-label="Edit tile" hidden>
+        <div id="editor">
+          <div id="shapes" role="group" aria-label="Pattern">
+            <button id="pattern-back" type="button" aria-label="Previous pattern" aria-keyshortcuts="ArrowLeft">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8" /></svg>
+            </button>
+            <div id="patterns"></div>
+            <button id="pattern-next" type="button" aria-label="Next pattern" aria-keyshortcuts="ArrowRight">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 4 8 8-8 8" /></svg>
+            </button>
+          </div>
+          <div id="colors" role="group" aria-label="Colors"></div>
+          <div id="tools">
+            <button id="restore" type="button" aria-label="Original colors">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>
+            </button>
+            <button id="play" type="button" aria-label="Play" aria-keyshortcuts="Enter">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8 20 12 6 20.2Z" /></svg>
+            </button>
+            <button id="dice" type="button" aria-label="Shuffle colors">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(15 12 12)">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="3"/>
+                <path stroke-width="2.7" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>
+              </g></svg>
+            </button>
+          </div>
+          <div id="palette" role="group" aria-label="Pick a color" hidden></div>
+          <div id="apply-tools" hidden>
+            <button id="undo-color" type="button" aria-label="Cancel colors">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+            <label class="spectrum">
+              <input id="custom-color" type="color" aria-label="Custom color" />
+            </label>
+            <button id="apply-color" type="button" aria-label="Keep colors">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <span id="pattern-name" class="sr-only" role="status" aria-atomic="true"></span>
+      </section>
+      <div id="help-shade" hidden></div>
+      <div class="help">
+        <button id="help-toggle" class="round" type="button" aria-label="How to play"
+          aria-expanded="false" aria-controls="how-to-play">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18" /><path d="M3 12h18" /><path d="M3 18h18" />
+          </svg>
+        </button>
+        <section id="how-to-play" aria-labelledby="help-title" tabindex="0" hidden>
+          <h2 id="help-title">How to play</h2>
+          <dl>
+            <div><dt>Tap a block</dt><dd>Play / stop</dd></div>
+            <div><dt>Pull it out</dt><dd>Keep playing</dd></div>
+            <div><dt>Drag sideways</dt><dd>Pan left / right</dd></div>
+            <div><dt>Top third</dt><dd>Higher, shorter loops</dd></div>
+            <div><dt>Bottom third</dt><dd>Reverse</dd></div>
+            <div><dt>Drop on block</dt><dd>Swap sounds</dd></div>
+            <div><dt>Stack on top</dt><dd>Fill 3 dashed slots</dd></div>
+            <div><dt>Empty a layer</dt><dd>Rows rise</dd></div>
+            <div><dt>Save</dt><dd>Build a sound palace</dd></div>
+            <div class="keyboard-help"><dt>Press Esc</dt><dd>Close / cancel / reset</dd></div>
+            <div class="touch-help"><dt>Reset</dt><dd>Restore tower, keep mixes</dd></div>
+          </dl>
+          <h3>Add a sound</h3>
+          <p>Tap tile, then block. Or drag to mix.</p>
+          <p>Tap block, then mic. Up to 15s.</p>
+          <div class="mix">
+            <div class="bar" aria-hidden="true"></div>
+            <div class="labels"><span id="previous"></span><span id="newest"></span></div>
+          </div>
+        </section>
+      </div>
+      <div class="guide">
+        <h1 class="intro">
+          <div id="question"><span>Which sounds <span class="ending">belong to <strong>you?</strong></span></span></div>
+        </h1>
+        <div id="cue" aria-hidden="true"></div>
+        <div class="inputs">
+          <button id="reset" class="round" type="button" aria-label="Reset tower">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/><path d="M10 10h4v4h-4z"/>
+            </svg>
+          </button>
+          <button id="record" class="round" type="button" aria-label="Record">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5.5 10v1.7a6.5 6.5 0 0 0 13 0V10M12 18.5V22m-3 0h6" />
+            </svg>
+          </button>
+          <button id="cancel" class="round" type="button" aria-label="Cancel recording" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+          <span id="timer" aria-hidden="true"></span>
+          <button id="refresh" class="round" type="button" aria-label="Refresh floating sounds">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 10a8.8 8.8 0 0 0-15-4L3 9m0-5v5h5M3.5 14a8.8 8.8 0 0 0 15 4l2.5-3m0 5v-5h-5" />
+            </svg>
+          </button>
+        </div>
+        <div id="status" class="sr-only" role="status"></div>
+        <div id="feedback" aria-hidden="true"></div>
+      </div>
+      <section class="library" aria-label="Floating sound tiles"><div id="tiles"></div></section>
+      <div id="palace-tools">
+        <button type="button" id="save" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4.5L5 21z"/><path d="M9 9h6m-3-3v6"/></svg>Save
+        </button>
+        <dialog id="confirm-save" aria-labelledby="save-prompt">
+          <svg class="islets" viewBox="0 0 80 52" aria-hidden="true">
+            <path d="M5 35h29v4H5zm6 4v5h15v-5m-12-4L8 20l5-2 7 17m2 0v-9h8v9M40 22h31v4H40zm6 4v4h13v-4m-7-4V6h6v16m4 0 5-9 4 2-4 7M42 42l20-5 1 4-20 5z"/>
+            <circle cx="39" cy="12" r="6"/>
+          </svg>
+          <h2 id="save-prompt">Save and build a palace?</h2>
+          <p id="save-detail">Save on this device</p>
+          <div class="choices">
+            <button id="save-cancel" type="button">Cancel</button>
+            <button id="save-confirm" type="button">Confirm</button>
+          </div>
+        </dialog>
+        <section id="crossing" hidden role="status">
+          <div><span id="progress-label">Saving</span><output id="percent">0%</output>
+            <progress id="progress" max="100" value="0" aria-label="Building progress"></progress>
+          </div>
+        </section>
+        <section id="palace" hidden aria-label="Sound palace">
+          <div id="look" aria-label="Swipe to look"></div>
+          <canvas id="map" width="240" height="240" aria-label="Position and direction"></canvas>
+          <button id="exit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Exit</button>
+          <div id="stick" role="group" aria-label="Drag joystick to fly">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="53" stroke-dasharray="1 6.57"/>
+              <path d="M55 18l5-5 5 5m37 37 5 5-5 5m-37 37-5 5-5-5M18 65l-5-5 5-5"/>
+            </svg><i></i>
+          </div>
+          <div id="altitude">
+            <button id="rise" aria-label="Fly up" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg></button>
+            <button id="descend" aria-label="Fly down" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 7 7 7-7M5 12l7 7 7-7"/></svg></button>
+          </div>
+          <span id="walk-tip" role="status">Joystick to fly · Swipe to look</span>
+        </section>
+      </div>
+      <div id="loader" aria-hidden="true">
+        <div class="loader-line"><i></i></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,196 @@
+/* The picture keeps its own pigments. Controls use the cover's silver print. */
+#overture { filter: grayscale(1); }
+#skip-film, .round, #account .primary, #record:not(.live) {
+  background-image: var(--grain);
+}
+#account .primary { background-color: #fff; }
+#account .primary:active { background-color: #ccc; }
+#account .primary, #account-title { letter-spacing: -.02em; }
+#sign-out { margin-top: 26px; }
+#account-info:not([hidden]) { margin-bottom: 0; }
+#record.live { box-shadow: 0 0 0 4px #000, 0 0 0 5px #fff; }
+#opening {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+#opening[inert] { opacity: 0; }
+#editor {
+  --gap: clamp(12px, 2.8dvh, 28px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(clamp(22px, 8dvh, 84px) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(100% - 8px, 424px);
+  display: grid;
+  justify-items: center;
+  gap: var(--gap);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#editor button, .spectrum {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  flex-shrink: 0;
+  color: var(--paper);
+  transition: opacity .16s, transform .16s, background-color .16s;
+}
+#editor button:active { transform: scale(.91); }
+#editor svg { width: 24px; height: 24px; }
+#shapes, #colors, #tools, #apply-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#shapes {
+  grid-row: 1;
+  width: 100%;
+  gap: 2px;
+  height: 60px;
+}
+#editor #pattern-back, #editor #pattern-next { width: 44px; height: 56px; }
+#patterns {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 316px;
+  justify-content: space-around;
+}
+#patterns button {
+  width: 20%;
+  min-width: 0;
+  height: 60px;
+  opacity: .56;
+}
+#patterns canvas {
+  display: block;
+  width: 76%;
+  max-width: 45px;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  pointer-events: none;
+}
+#patterns button[aria-pressed="true"] { opacity: 1; }
+#patterns [aria-pressed="true"] canvas {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+#patterns button:hover { opacity: .95; }
+#colors {
+  grid-row: 2;
+  min-height: 54px;
+  gap: clamp(4px, 1.8vw, 14px);
+}
+#editor .swatch { border-radius: 50%; }
+.swatch::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  background-color: var(--color);
+  box-shadow: 0 2px 7px #0009;
+}
+#colors .swatch::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  bottom: 2px;
+  right: 2px;
+  border-radius: 50%;
+  background: #161616 center/10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M2 11l8-8 3 3-8 8-4 1ZM11 2l1-1q1-1 2 0l1 1q1 1 0 2l-1 1Z'/%3E%3C/svg%3E");
+}
+.swatch[aria-pressed="true"]::before {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+#tools, #apply-tools {
+  grid-row: 3;
+  gap: clamp(22px, 9vw, 48px);
+  height: 66px;
+}
+#tools button, #apply-tools button {
+  border-radius: 50%;
+  border: 1px solid #fff6;
+  background: var(--grain) #050505;
+}
+#editor #play, #editor #apply-color {
+  width: 62px;
+  height: 62px;
+  color: #050505;
+  background: var(--grain) #fff;
+  border: none;
+}
+#play svg { transform: translateX(1px); fill: currentColor; }
+#opening[aria-busy=true] :is(#colors, #tools) { opacity: .55; }
+#palette {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  width: min(96%, 336px);
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid #fff4;
+  border-radius: 20px;
+  background: var(--grain) #050505;
+}
+#palette .swatch { width: 44px; height: 44px; }
+#palette .swatch::before { width: 30px; height: 30px; }
+#apply-tools { gap: clamp(22px, 7vw, 36px); }
+.spectrum {
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background: conic-gradient(#ec686b, #f2c653, #89c553, #49b9ab, #5484e5, #9965e0, #ec686b);
+  border: 1px solid #fff7;
+}
+.spectrum::after {
+  content: '';
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #0a0a0a;
+}
+.spectrum:focus-within { outline: 2px solid white; outline-offset: 3px; }
+#custom-color {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 340px) {
+  #shapes { gap: 0; }
+  #patterns canvas { width: 71%; }
+}
+@media (max-height: 700px) {
+  #editor { bottom: calc(16px + env(safe-area-inset-bottom)); --gap: 10px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #editor {
+    left: auto;
+    right: max(6px, env(safe-area-inset-right));
+    bottom: calc(50% - 15px);
+    transform: translateY(50%);
+    width: min(50vw, 396px);
+    --gap: 7px;
+  }
+  #patterns canvas { width: 69%; }
+  #colors { gap: 4px; }
+  #palette { gap: 0; padding: 2px; width: 100%; }
+  #editor #play, #editor #apply-color { width: 52px; height: 52px; }
+  #tools, #apply-tools { height: 54px; }
+}
+@media (orientation: landscape) and (max-width: 640px) {
+  #patterns button:first-child, #patterns button:last-child { display: none; }
+  #patterns button { width: 33.333%; }
+}

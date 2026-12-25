@@ -1,0 +1,60 @@
+# Shanghai sound recordings
+
+Each MP3 is an excerpt from the linked Freesound field recording. Times are seconds from the start of the high quality MP3. Edits include trimming, mono downmix, low-frequency rumble reduction, loudness adjustment, seam fades and MP3 encoding. Playback can repeat, reverse, pan and interleave extracts. No endorsement is implied. Keep these credits with the project.
+
+| Layer / slot | Local file | Original by recordist | License | Start + length (s) |
+| --- | --- | --- | --- | --- |
+| 1 / 1 | taxi-cabin.mp3 | [huinan_taxi.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347017/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 9 + 9 |
+| 1 / 2 | garden-shears.mp3 | [Peoples Square Gardeners](https://freesound.org/people/timsc/sounds/187251/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0.6 + 10 |
+| 1 / 3 | chongming-underfoot.mp3 | [Running through the forest](https://freesound.org/people/taurindb/sounds/136052/) by taurindb | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2.1 + 11 |
+| 2 / 1 | square-engines.mp3 | [Shanghai Traffic Near Peoples Square](https://freesound.org/people/timsc/sounds/242922/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0.5 + 9 |
+| 2 / 2 | dinner-table.mp3 | [huinan_busy_restaurant.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347016/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 67.5 + 9 |
+| 2 / 3 | rain-and-birds.mp3 | [gu_zhong_gong_yuan_rain.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347014/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 31.5 + 12 |
+| 3 / 1 | huinan-crossing.mp3 | [huinan_street_corner.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347021/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 13.2 + 10 |
+| 3 / 2 | wet-pavement.mp3 | [Morphagene Reel: Household Sounds & Walk in the Rain](https://freesound.org/people/papilio_kohlanta/sounds/620123/) by papilio_kohlanta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 104 + 10 |
+| 3 / 3 | ride-screams.mp3 | [Roller Coaster 3](https://freesound.org/people/timsc/sounds/187253/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 64 + 11 |
+| 4 / 1 | wings-and-road.mp3 | [Morphagene Reel: Shanghai Street Sounds](https://freesound.org/people/papilio_kohlanta/sounds/620114/) by papilio_kohlanta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 0.15 + 7.5 |
+| 4 / 2 | market-laughter.mp3 | [MarketChina.mp3](https://freesound.org/people/fkunze/sounds/203167/) by fkunze | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 16 + 10 |
+| 4 / 3 | xuhui-doors.mp3 | [Metro door from inside.](https://freesound.org/people/erosax/sounds/846257/) by erosax | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 24.3 + 9 |
+| 5 / 1 | street-crowd.mp3 | [Shanghai Street](https://freesound.org/people/timsc/sounds/187252/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 9 + 10 |
+| 5 / 2 | garden-calls.mp3 | [gu_zhong_gong_yuan_2.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347012/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 91 + 12 |
+| 5 / 3 | parlor-clack.mp3 | [mah_jong_parlor_outside.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347018/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2.6 + 10 |
+| 6 / 1 | island-rain.mp3 | [Raindrops on Chongming Dao, Shanghai](https://freesound.org/people/taurindb/sounds/136050/) by taurindb | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 30 + 12 |
+| 6 / 2 | square-walk.mp3 | [Nanjing Road East to Peoples Square, Shanghai](https://freesound.org/people/timsc/sounds/187250/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 22.7 + 9 |
+| 6 / 3 | arcade-shout.mp3 | [huinan_hopsca_brand_village_1.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347022/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 14.7 + 10 |
+| 7 / 1 | shopfronts.mp3 | [huinan_market_street.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347020/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0.6 + 9 |
+| 7 / 2 | race-pass.mp3 | [AMBSprt-ZoomH5StudioXY_Formula E 2026 Shanghai_RN_3](https://freesound.org/people/Archos/sounds/862274/) by Archos | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 81.2 + 10 |
+| 7 / 3 | cricket-seller.mp3 | [Shanghai Cricket Market.wav](https://freesound.org/people/RTB45/sounds/190526/) by RTB45 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 52.5 + 10 |
+| 8 / 1 | household-voices.mp3 | [Morphagene Reel: Household Sounds & Walk in the Rain](https://freesound.org/people/papilio_kohlanta/sounds/620123/) by papilio_kohlanta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 55 + 8 |
+| 8 / 2 | pudong-escalator.mp3 | [Shanghai Airport Escalator Announcement: "Please Hold Handrail..."](https://freesound.org/people/triadtravelogues/sounds/412005/) by triadtravelogues | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0.2 + 10 |
+| 8 / 3 | sightseeing-bell.mp3 | [Shanghai Nanjing Road 20100606_02.mp3](https://freesound.org/people/Unice.ys/sounds/100648/) by Unice.ys | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 52.6 + 10 |
+| 9 / 1 | park-laughter.mp3 | [gu_zhong_gong_yuan_2.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347012/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 52.4 + 11 |
+| 9 / 2 | taxi-chime.mp3 | [huinan_taxi.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347017/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 56.3 + 9 |
+| 9 / 3 | bus-next-stop.mp3 | [huinan_bus.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347015/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 33.4 + 10 |
+| 10 / 1 | metro-speaker.mp3 | [Metro announcer](https://freesound.org/people/erosax/sounds/846250/) by erosax | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 9.2 + 7.1 |
+| 10 / 2 | huinan-horn.mp3 | [huinan_street_corner.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347021/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 57 + 8 |
+| 10 / 3 | guzhong-birdsong.mp3 | [gu_zhong_gong_yuan_2.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347012/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 254.8 + 12 |
+| 11 / 1 | rain-in-leaves.mp3 | [gu_zhong_gong_yuan_rain.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347014/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 3 + 13 |
+| 11 / 2 | amusement-ride.mp3 | [Roller Coaster 1](https://freesound.org/people/timsc/sounds/187249/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 35 + 10 |
+| 11 / 3 | glasses-clink.mp3 | [huinan_busy_restaurant.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347016/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 5.2 + 10 |
+| 12 / 1 | bus-talk.mp3 | [huinan_bus.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347015/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 45.7 + 9 |
+| 12 / 2 | street-whistle.mp3 | [Morphagene Reel: Shanghai Street Sounds](https://freesound.org/people/papilio_kohlanta/sounds/620114/) by papilio_kohlanta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 45.5 + 7.5 |
+| 12 / 3 | children-outside.mp3 | [huinan_hopsca_brand_village_1.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347022/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 54 + 8 |
+| 13 / 1 | mahjong-voices.mp3 | [mah_jong_parlor_outside.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347018/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 35.4 + 11 |
+| 13 / 2 | drops-on-mic.mp3 | [Raindrops on Chongming Dao, Shanghai](https://freesound.org/people/taurindb/sounds/136050/) by taurindb | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 6.8 + 13 |
+| 13 / 3 | road-call.mp3 | [Nanjing Road East to Peoples Square, Shanghai](https://freesound.org/people/timsc/sounds/187250/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 41.2 + 11 |
+| 14 / 1 | walk-to-square.mp3 | [Walk From Nanjing Road East To Peoples Square](https://freesound.org/people/timsc/sounds/242921/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 141.5 + 10 |
+| 14 / 2 | park-games.mp3 | [gu_zhong_gong_yuan_2.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347012/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 65.8 + 10 |
+| 14 / 3 | market-horn.mp3 | [huinan_market_street.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347020/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 57.5 + 9 |
+| 15 / 1 | train-arriving.mp3 | [Metro door from inside.](https://freesound.org/people/erosax/sounds/846257/) by erosax | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 5.6 + 11 |
+| 15 / 2 | nanjing-road-beeps.mp3 | [Shanghai Nanjing Road 20100606_02.mp3](https://freesound.org/people/Unice.ys/sounds/100648/) by Unice.ys | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 24.2 + 10 |
+| 15 / 3 | park-work.mp3 | [Peoples Square Gardeners](https://freesound.org/people/timsc/sounds/187251/) by timsc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 113.5 + 10 |
+| 16 / 1 | taxi-announcement.mp3 | [huinan_taxi.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347017/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 22.5 + 10 |
+| 16 / 2 | two-wheels.mp3 | [Morphagene Reel: Shanghai Street Sounds](https://freesound.org/people/papilio_kohlanta/sounds/620114/) by papilio_kohlanta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 68.5 + 7.5 |
+| 16 / 3 | insect-bargain.mp3 | [Shanghai Cricket Market.wav](https://freesound.org/people/RTB45/sounds/190526/) by RTB45 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 113 + 12 |
+| 17 / 1 | market-stalls.mp3 | [MarketChina.mp3](https://freesound.org/people/fkunze/sounds/203167/) by fkunze | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2.2 + 10 |
+| 17 / 2 | electric-race.mp3 | [AMBSprt-ZoomH5StudioXY_Formula E 2026 Shanghai_RN_3](https://freesound.org/people/Archos/sounds/862274/) by Archos | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 6.3 + 10 |
+| 17 / 3 | bird-whistles.mp3 | [gu_zhong_gong_yuan_2.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347012/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 297.5 + 12 |
+| 18 / 1 | bicycle-and-voice.mp3 | [Morphagene Reel: Shanghai Street Sounds](https://freesound.org/people/papilio_kohlanta/sounds/620114/) by papilio_kohlanta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 28.2 + 8 |
+| 18 / 2 | bus-announcement.mp3 | [huinan_bus.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347015/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 8.3 + 10 |
+| 18 / 3 | arcade-laughter.mp3 | [huinan_hopsca_brand_village_1.wav](https://freesound.org/people/rasfrecci_w_donna/sounds/347022/) by rasfrecci_w_donna | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 38.6 + 9 |

@@ -1,0 +1,106 @@
+# Noise Field · Shanghai
+
+An interactive Web Audio and Three.js sound tower with an English listening guide. Eighteen interlocked layers hold 54 edited Shanghai recordings. Each of the 54 blocks has its own cement tile or mosaic design. The little roof structures belong to the three blocks under them.
+
+## Local preview
+
+Use Node 22.12 or later with a browser that supports WebGL 2 and Web Audio.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+Once dependencies are installed, the local server needs no external media or API. Open the URL printed by Vite. For recording, use localhost, the loopback address or an HTTPS site with microphone permission. See [microphone access](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) and [MediaRecorder](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder). Deploy the contents of `dist/` including the [tower recordings](public/field/CREDITS.md) and [floating tile recordings](public/presets/CREDITS.md).
+
+## Phone and account
+
+On first visit, choose **Sign up** and enter a username (2–24 letters, numbers, dots, dashes or underscores) and a password of at least eight characters. Tap the person icon at the top right to sign out. The browser remembers the session for seven days and the last pattern and colors chosen with Play.
+
+This static prototype uses local profiles on one browser and origin. It stores a salted PBKDF2 password verifier, a local session and the editor choice in browser storage. Use a demo password. Anyone with control of the browser can access local data. Clearing site data removes accounts and saved work. There is no server authentication, recovery or cross-device syncing.
+
+## Save and explore
+
+For signed-in players, successful takes and current mixes are stored in IndexedDB on this device. The player hears the same normalized audio on return. Each take remains in the profile even after another layer replaces it. In the tower, open the profile and **My recordings** to audition earlier takes. Select a block before opening the profile to use **+** to mix in a take. If storage fails, the page reports the error. Keep the page open and retry saving before signing out.
+
+Tap **Save** and then **Confirm** to save a palace. Each account has one palace slot. Saving again updates the design, layer assignments and exact tower layout, including raised courses and loose blocks. On reloading, the tower uses the saved positions with the most recent mixes and editor selection. It starts silent. **Visit saved palace** in the profile reopens the saved palace without replacing it with newer edits.
+
+In the palace, use the joystick to fly and swipe to look around. Hold the up or down chevrons to change altitude. Release the controls to hover. On desktop use WASD, drag to look, Space to rise and Shift to descend. The flight area extends above, below and between nine floating assemblies. Each is made of whole bars with six of the original 54 sound blocks set into its structure. The map marks active sounds, and the small arrows beside them indicate height. Within 6.4 metres, each recording fades in according to distance and direction. Headphones help you locate the sources. **Exit** or Escape silences the palace and returns to the tower.
+
+Use HTTPS on a phone for accounts and recording. A plain HTTP address on a local network offers a guest preview when Web Crypto is unavailable. For desktop development you can use the loopback URL printed by Vite. Serve the contents of `dist/` from the same origin for repeat visits.
+
+## Start the film
+
+On the **Sonic Identity** cover, press the glass or **Sort sounds**. Tap the picture or press Space to pause. Use **Resume** to continue or **Skip** to go straight to the editor.
+
+The cover title and play label share the game's Bitcount Grid Double font. A faint Shanghainese wordmark drifts behind the title and refracts in the glass. Monochrome film grain covers the background and glass, then fades to black before the film. The title canvas supplies both the background and the refracted lettering. On portrait screens the words sit above and below the glass. The cover releases its WebGL renderer before the tower starts loading.
+
+The player selects a film from [public/intro](public/intro/) before buffering. Phones and portrait windows use the 30-second Echo-07-iPhone-Follow shot at 720 × 1566. The fast-start MP4 retains all 720 frames and the original stereo AAC stream. A WebM fallback and a WebP of the last frame accompany it. Rotating the phone retains the current shot and playhead. Wide desktop windows use the original 27-second film at 720p, 1080p or 1440p.
+
+The first GLB always uses the closing shot’s four-lobed motif. The Follow camera uses the 93.67 mm lens and the frame 720 pose. The wide camera uses the original 60 mm lens. Both hold alignment during the dissolve, then rotate into the editor and restore the saved design. See `src/framing.js` and `src/film-camera.js`.
+
+## Choose a tile
+
+Swipe or tap a thumbnail to change the pattern. Tap a region of the model or its color dot. Pick a swatch or use the color wheel for a custom color. The check mark keeps changes and the cross cancels them. Tap the die to shuffle colors and the curved arrow to restore the original palette. Tap Play to save the choice locally and bring the tile into the tower. The editor reuses the tower stencils and keeps the original relief and material maps.
+
+The selector shows a single floating Echo Box in a field of silver particles. The points drift outward at different depths and fade into the original grain pattern as the box enters the tower. Use the chevrons or left and right arrow keys to cycle through the eight finishes. The color, relief and reflections sweep from right to left together with a soft brush sound. A short slide and a ceramic knock follow the selected box into its slot. The selector's sound effects stay separate from the game recordings. Warm reflections travel across the glaze and the fine gold edging as the box floats. Press the triangle to play. The glow and the gold trim fade before the tower comes into view. A dashed outline marks the empty front slot on the fourth course from the top. The chosen box slides into it and stays colored while idle. Reduced motion skips the camera move and the slide.
+
+The original models in [public/echo](public/echo/) share a shape and carry their own color, normal and material maps. The preview preserves their proportions. For play the selected model fits block 45, including its picking and sound controls. Its matching stencil elsewhere in the tower takes the displaced design. All 54 recordings keep their original positions. Escape resets the stack and keeps the choice. Reload to choose again.
+
+## Listening and mixing
+
+The game opens with “Which sounds belong to you?” The round three-line button in the upper left opens the English guide. Close it with the same button, a click outside or Escape. Escape closes an open guide before it can affect the tower. The main question and guide headings use [Bitcount Grid Double](https://fonts.google.com/specimen/Bitcount+Grid+Double), including a bundled Latin font with its [license](public/fonts/OFL.txt) for offline display.
+
+1. Six floating tiles carry sounds from a collection of twenty. In portrait they sit in a row above the mic. Tap one to preview, then tap a tower block to mix it in. Tap the same tile again to cancel. You can also drag it directly onto the tower. **Shuffle** changes all six choices. Each cycle includes all twenty once. Changing the choices leaves the tower and its mixes intact.
+2. To add a live sound, tap a tower block, tap the microphone, allow access and tap the stop square to add the take. The input closes automatically after 15 seconds. The cross or Escape cancels the take. Playback is muted during capture. The app has no recording server or cloud storage.
+3. Each block begins with a single source at unity gain. Each addition retains only the most recent previous track at 20% gain and the new track at 80%. Both start together and loop independently. A third sound discards the oldest. The split describes linear amplitude gain before the shared spatial processing and master limiter. Perceived loudness also depends on the material.
+4. A translucent glaze preserves the original tile pattern. A small diamond and a fine inlay mark the 20/80 split on each edited face. The smaller portion follows the previous sound. Repeated colors alternate between two shades of the same hue. Muting and resetting keep the mix. Guest sessions last until reload.
+
+## Replacing the twenty demo sounds
+
+The twenty examples are 8.5 to 10 seconds long and come from Shanghai field recordings. The first six appear on opening. Replace `01.mp3` through `20.mp3` in [public/presets](public/presets/) with your own MP3s. Aim for **8 to 12 seconds**, for example one distinctive event with a short lead-in and room for it to fade. Keep layered street or countryside ambience. The browser decodes and levels the clips and calculates their waveforms. You can also use a WAV and update the filename in [layers.js](src/layers.js). That file controls the English label, tile design and color. Revise [credits](public/presets/CREDITS.md) to match and rebuild the site.
+
+## Gestures
+
+- Tap a block to open a recording and see the actual pigment pattern. Tap it again to silence it and return it to its current slot.
+- Pull a block free with the mouse or a finger. Release it in open space to leave its voice running. Five can play at once. A sixth sends the oldest voice home.
+- Move left and right to pan across the entire screen. A floating block can sit halfway past the edge, where its sound reaches the corresponding stereo channel. The middle third plays the recording forwards. In the upper third the sound catches at the current syllable, repeating progressively smaller pieces as it rises. In the lower third it plays backwards. Pitch stays unchanged.
+- Drag onto a different block to trade their places. For a few seconds they cut into each other in shorter and shorter turns. Try a bus announcement against the cricket market.
+- Drag a block onto a dashed footprint to build upwards. The chosen footprint turns gold and previews the block in place. Complete all three positions to open the next crosswise course.
+- Pull the last block out of a course and all the rows below move up one step. The camera follows the tower while the six floating sounds keep their positions on screen. The same 54 recordings can keep climbing indefinitely.
+- Release a block over its own opening to stop it, or move it to another opening. A displaced floating block inherits the vacated slot. If a whole course has disappeared, a loose block without a return slot rejoins the top when silenced.
+- Move the pointer to turn the view slightly and stir the grain. The view holds steady while you aim a block or a preset. Reduced motion disables the pointer effects.
+- Tap **Reset** to restore positions and stop playback while keeping the mixes. On desktop you can also press Escape or double-click open space. Leaving the tab stops the voices. Pressing an empty part of the stage still pushes the lens in.
+
+## Reading the sound behind the tower
+
+The background follows the final stereo mix, including previews, layered recordings, panning, loops and reversals. It only hears a microphone take during playback. On each side the grey trace shows that channel's peaks above and below the centre. Thin horizontal marks reveal sustained frequencies, rising from bass near the centre line to treble near the top and bottom. The image holds its position as new samples replace older ones. At rest, the tower's original recording leaves a faint still impression.
+
+The dark red line behind the blocks follows the same audio. Delayed waveform samples pull the loops in different directions. Sudden changes in level and spectral centroid briefly stretch them. The line settles when playback ends. With reduced motion enabled only its intensity changes.
+
+Each Web Audio analyser supplies 4,096 waveform samples and 2,048 frequency bins. The 40 perceptual bands still carry the p5 sketch's level, spectral shape, onset and MFCC information. Two reusable textures hold 2,048 peak positions and 64 recent slices of 192 frequency rows per ear. The meter reads at most 20 times per second, or 12 in low-power mode, and stops polling after playback.
+
+## Fieldwork
+
+The microphone is the only visitor input for new recordings.
+
+For a permanent edit to the tower, place a new lowercase MP3 in `public/field/`, change the corresponding basename in [recordings.js](src/recordings.js) and update its credit. The first row is the base. Keep longer original recordings outside the public directory.
+
+## Source map
+
+- [Field notes](FIELDNOTES.md) link the Shanghai floor photographs, analysis and interaction references.
+- [Recording credits](public/field/CREDITS.md) list the 27 records, attribution, licences and all 54 time ranges.
+- `src/tile-patterns.js` and `src/block-textures.js` draw the repeats, joints, corners and surface wear.
+- `src/cover.js` frames the title and controls the camera movement. `src/intro-glass.js` renders the glass, droplets and light patterns. `src/prologue.js` handles entry, playback and pause.
+- `src/opening.js` controls the opening camera, pattern selection and insertion. `src/echo-box.js` loads the models and transfers the selected finish to the tower. `src/finish-wipe.js` blends the three texture maps across the same body and lid.
+- `src/block-tower.js` builds the 54 blocks and shares the glaze shader with the chosen model.
+- `src/sound-stack.js` handles picking, lifting, exchanging, placing and manually resetting blocks.
+- `src/stack-rules.js` tracks live rows, lifts the lower rows after a clearance and defines the alternating gain envelopes. `src/placement-guides.js` uses the same projected corners to draw and select the top positions.
+- `src/listening-desk.js`, `src/listening-tiles.js` and `src/microphone.js` manage selection, previews, rotating sound tiles and microphone input.
+- `src/field-audio.js` manages the local sample cache, fades, pan, time edits, metering and compression.
+- `src/live-weave.js` measures the final mix with the Mel filters in `src/audio-analysis.js`. `src/signal-raster.js` packs its peaks and spectrum for `src/monitor.js`. The background and the curve in `src/scope.js` both use the scene depth from `src/scene.js` to stay behind the blocks.
+- Vite uses `src/weave.js` and `sound-weave-data.json` at build time to prepare the six summaries that shape the original tower and the 240 samples for the still background.
+- `tests/` covers signal analysis, mapping, 54 tower recordings and stencils, 20 presets, refresh order, tile spacing, slot conservation, repeated stacking, row clearances, stereo positioning, rolling mixes, track disposal, the microphone lifecycle and English labels.

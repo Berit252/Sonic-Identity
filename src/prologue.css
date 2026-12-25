@@ -1,0 +1,208 @@
+#wordmark {
+  /* This font also supplies the lettering sampled by the glass shader. */
+  font: 440 240px var(--grid);
+}
+#prologue,
+#reel,
+#reel video,
+#reel img,
+#overture,
+#wordmark,
+#glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#prologue {
+  z-index: 25;
+  background: #000;
+  isolation: isolate;
+  overflow: hidden;
+}
+#reel {
+  transform-origin: 50% 50%;
+}
+#reel video,
+#reel img {
+  object-fit: contain;
+  object-position: center;
+  background: #000;
+}
+#reel video {
+  cursor: pointer;
+}
+
+#overture {
+  --diameter: min(66vh, 40vw);
+  --axis: 47%;
+  --ivory: #f5e8d5;
+  background: #090a10;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.18s,
+    visibility 0.18s;
+}
+#wordmark,
+#glass {
+  pointer-events: none;
+}
+#glass {
+  opacity: 0;
+}
+#overture.rendered #glass {
+  opacity: 1;
+}
+#overture.rendered #wordmark {
+  opacity: 0;
+}
+#sort {
+  position: absolute;
+  top: var(--axis);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--diameter);
+  height: var(--diameter);
+  border-radius: 50%;
+  outline-offset: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--ivory);
+}
+#sort:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+#sort:focus-visible {
+  outline: 1px solid #f6efdc80;
+}
+.start-glyph {
+  width: 30%;
+  height: auto;
+  transform: translateX(4%);
+  opacity: 0.84;
+  filter: drop-shadow(0 2px 14px #1609164a);
+  transition:
+    transform 0.52s cubic-bezier(0.2, 0.68, 0.2, 1),
+    opacity 0.42s;
+}
+.start-glyph path {
+  stroke: #fff8e578;
+  stroke-width: 0.55;
+}
+.sort-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.05em;
+  top: calc(50% + var(--label-offset, 40vh));
+  height: 44px;
+  transform: translateY(-50%);
+  padding-left: 0.13em;
+  white-space: nowrap;
+  font: 440 clamp(14px, 2.12vmin, 21px) / 1 var(--grid);
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px #0b090b;
+  letter-spacing: 0.13em;
+  color: #f8e6d4;
+  transition:
+    letter-spacing 0.4s,
+    opacity 0.22s;
+}
+.sort-label::before,
+.sort-label::after {
+  content: '';
+  width: clamp(25px, 3.85vw, 74px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #fbe6cf91);
+}
+.sort-label::after {
+  transform: rotate(180deg);
+}
+#sort:enabled:is(:hover, :focus-visible) .start-glyph {
+  opacity: 1;
+  transform: translateX(4%) scale(1.085);
+}
+#sort:enabled:is(:hover, :focus-visible) .sort-label {
+  letter-spacing: 0.2em;
+}
+#sort:enabled:active .start-glyph {
+  transform: translateX(4%) scale(0.94);
+}
+
+/* The first paint and the no-WebGL fallback use the same title and control. */
+#overture:not(.rendered) #sort::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  border-radius: 47% 59% 55% 45% / 53% 48% 55% 46%;
+  transform: rotate(19deg);
+  border: 1px solid #f2eaf298;
+  background:
+    radial-gradient(ellipse 7% 3% at 20% 25%, white, transparent),
+    radial-gradient(circle at 80% 58%, #ff95788c, transparent 26%),
+    radial-gradient(circle at 19% 60%, #648bff80, transparent 25%),
+    radial-gradient(ellipse at center, #24152936, #4e324e8a 59%, #ebd5c077 74%);
+  box-shadow:
+    inset -6px -10px 23px #c6886699,
+    inset 3px 2px 15px #88ddffb3;
+  backdrop-filter: blur(3px);
+}
+#prologue.diving #sort {
+  pointer-events: none;
+}
+#prologue.diving .start-glyph,
+#prologue.diving .sort-label {
+  opacity: 0;
+  transition-duration: 0.25s;
+}
+#prologue.diving .start-glyph {
+  transform: translateX(4%) scale(1.28);
+}
+#prologue.screening #overture {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#prologue.arrived #overture {
+  background: #000;
+  --diameter: clamp(64px, 12vmin, 106px);
+  --axis: 50%;
+  --label-offset: calc(var(--diameter) * 0.5 + 29px);
+}
+#prologue.arrived.paused #overture {
+  background: #0008;
+}
+#prologue.arrived :is(#wordmark, #glass),
+#prologue.arrived #sort::before {
+  display: none;
+}
+#prologue.arrived #sort {
+  border: 1px solid #f5e7db61;
+  background: #0c080f77;
+}
+#prologue.arrived:not(.paused):not(.waiting) #sort {
+  visibility: hidden;
+}
+#opening:not([hidden]) {
+  animation: reveal-controls 0.48s ease-out;
+}
+@keyframes reveal-controls {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #opening:not([hidden]) {
+    animation: none;
+  }
+  .start-glyph,
+  .sort-label {
+    transition: none;
+  }
+}
