@@ -56,6 +56,7 @@
           <div id="collection" hidden>
             <button type="button" id="resume-sound" hidden>New sound <span>↗</span></button>
             <button type="button" id="past-sounds">Sound archive <span id="past-count"></span></button>
+            <button type="button" id="view-carrier" hidden>View saved carrier <span>↗</span></button>
             <button type="button" id="revisit" hidden>Visit saved palace <span>↗</span></button>
             <details id="recordings" hidden>
               <summary>My recordings <span id="take-count"></span></summary>
@@ -166,7 +167,7 @@
             <div><dt>Drop on block</dt><dd>Swap sounds</dd></div>
             <div><dt>Stack on top</dt><dd>Fill 3 dashed slots</dd></div>
             <div><dt>Empty a layer</dt><dd>Rows rise</dd></div>
-            <div><dt>Save</dt><dd>Build a sound palace</dd></div>
+            <div><dt>Save</dt><dd>Assemble a sound carrier</dd></div>
             <div><dt>New sound</dt><dd>One replacement per visit</dd></div>
             <div><dt>Archive</dt><dd>Replay or swap back up to 12 sounds</dd></div>
             <div class="keyboard-help"><dt>Press Esc</dt><dd>Close / cancel / reset</dd></div>
@@ -218,16 +219,26 @@
         </button>
         <dialog id="confirm-save" aria-labelledby="save-prompt">
           <svg class="islets" viewBox="0 0 80 52" aria-hidden="true">
-            <path d="M5 35h29v4H5zm6 4v5h15v-5m-12-4L8 20l5-2 7 17m2 0v-9h8v9M40 22h31v4H40zm6 4v4h13v-4m-7-4V6h6v16m4 0 5-9 4 2-4 7M42 42l20-5 1 4-20 5z"/>
-            <circle cx="39" cy="12" r="6"/>
+            <path d="M37 3h5v12h-5zm-5 12h19v5H32zm3 5h5v16h-5zm8 0h5v10h-5zM23 26h12v5H23zm17 4h16v5H40zM30 36h16v5H30zm5 5h5v8h-5zm-7-29h-5m2.5-2.5v5M53 7v4m-2-2h4M53 41h3"/>
           </svg>
-          <h2 id="save-prompt">Save and build a palace?</h2>
+          <h2 id="save-prompt">Save and assemble?</h2>
           <p id="save-detail">Save on this device</p>
           <div class="choices">
             <button id="save-cancel" type="button">Cancel</button>
             <button id="save-confirm" type="button">Confirm</button>
           </div>
         </dialog>
+        <section id="carrier" hidden aria-label="Sound carrier">
+          <div id="turn" aria-label="Drag to turn. Pinch to zoom. Tap a block to listen."></div>
+          <button id="carrier-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button>
+          <button id="carrier-replay" hidden type="button" aria-label="Replay assembly">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/><path d="m11 9 5 3-5 3z"/></svg>
+          </button>
+          <button id="carrier-fit" type="button" hidden aria-label="Fit to screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </button>
+          <span id="carrier-tip" role="status"></span>
+        </section>
         <section id="crossing" hidden role="status">
           <div><span id="progress-label">Saving</span><output id="percent">0%</output>
             <progress id="progress" max="100" value="0" aria-label="Building progress"></progress>

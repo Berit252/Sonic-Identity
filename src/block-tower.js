@@ -21,6 +21,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 export function tileState() {
   return {
     uPlay: { value: 0 },
+    uAssembly: { value: 0 },
     uHit: { value: 0 },
     uLevel: { value: 0 },
     uLayered: { value: 0 },
@@ -57,7 +58,7 @@ export function applyTileGlaze(material, state, keepColor = false) {
       .replace(
         '#include <common>',
         `#include <common>
-        uniform float uPlay, uHit, uLevel, uLayered, uPriorTint, uSplit;
+        uniform float uPlay, uHit, uLevel, uLayered, uPriorTint, uSplit, uAssembly;
         uniform vec3 uPrevious, uNewest;
         varying vec2 vFaceUV;
       `
@@ -106,6 +107,12 @@ export function applyTileGlaze(material, state, keepColor = false) {
         outgoingLight = mix(outgoingLight,enamel,mark);
         vec3 inset = mix(uNewest + vec3(.09), vec3(.009), smoothstep(1.1,1.9,diamond));
         outgoingLight = mix(outgoingLight,inset,uLayered*uSplit*(1.-smoothstep(2.25,3.17,diamond)));
+        // A grazing light from the upper left separates adjacent faces
+        // while the carrier turns. Leave the normal tower lighting intact.
+        float incidence = dot(normal,normalize(vec3(-.59,.79,.55)));
+        float depth = smoothstep(38.,46.,vViewPosition.z);
+        vec3 relief = vec3(.31,.35,.43) + max(incidence,0.)*vec3(1.29,1.21,1.09);
+        outgoingLight *= mix(vec3(1.),relief*(1.21-.37*depth),uAssembly);
         #include <opaque_fragment>
       `
       );

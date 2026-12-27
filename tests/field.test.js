@@ -104,7 +104,8 @@ test('the game, archive and palace use English throughout', () => {
   for (const text of [html,...readdirSync(base).map(f=>readFileSync(new URL(f, base), 'utf8'))]) {
     assert.doesNotMatch(text, /[\p{Script=Han}]|zh-Hans/u);
   }
-  assert.match(html, /id="save-prompt">Save and build a palace\?/);
+  assert.match(html, /id="save-prompt">Save and assemble\?/);
+  assert.match(html, /id="carrier-back"/);
   assert.match(html, /id="save-confirm"[^>]*>Confirm/);
   assert.match(html, /id="walk-tip"[^>]*>Joystick to fly/);
   assert.match(html, /aria-label="Fly up"/);

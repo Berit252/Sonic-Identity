@@ -45,6 +45,7 @@ const MonochromeLensShader = {
     uExtraDepth: { value: 0 },
     uShowcase: { value: 0 },
     uPearl: { value: 0 },
+    uCarrier: { value: 0 },
     uChromaLow: { value: 0.01 },
     uChromaHigh: { value: 0.065 }
   },
@@ -65,7 +66,7 @@ const MonochromeLensShader = {
     uniform float uTime, uPush, uBlur, uStipple, uGrain, uChromaLow, uChromaHigh;
     uniform vec2 uFocus;
     uniform vec3 uPointer;
-    uniform float uExtraDepth, uShowcase, uPearl;
+    uniform float uExtraDepth, uShowcase, uPearl, uCarrier;
 
     float hash12(vec2 p) {
       vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -133,7 +134,15 @@ const MonochromeLensShader = {
       // into the material, the floating sounds or a block in transit.
       if (uOpen > 0. && eyeZ > 95.) {
         vec3 back = sampleScene(vUv);
-        gl_FragColor = vec4(mix(back, soundField(back), uOpen), 1.);
+        vec3 field = mix(back, soundField(back), uOpen);
+        if (uCarrier > 0.) {
+          vec2 px = gl_FragCoord.xy;
+          float pulse = .88 + .12*cos(uTime*1.8 + 6.*vnoise(floor(px/18.)));
+          float stars = starField(px, 22., 32., .33, .024, .093) + .7*starBurst(px);
+          vec3 halo = vec3(.035,.05,.073)*exp(-6.*dot(p,p));
+          field = mix(field, field*.68 + halo + vec3(stars*pulse*.84),uCarrier);
+        }
+        gl_FragColor = vec4(field, 1.);
         return;
       }
       float coc = smoothstep(4.7,10.9,abs(eyeZ - 40.8)-uExtraDepth);
@@ -725,7 +734,8 @@ export class LaserCitadel {
     this.gradePass.uniforms.uPointer.value.set(.5 + .5*this.pointer.x, .5 + .5*this.pointer.y, still || holding ? 0 : this.wake);
     this.gradePass.uniforms.uFocus.value.set(.5+.013*x,.5+.009*y);
     this.gradePass.uniforms.uExtraDepth.value = this.extraHeight * .23;
-    this.play?.update(dt, t);
+    if (this.carrier) this.carrier.update(now);
+    else this.play?.update(dt, t);
     this.soundField.update(this.play?.audio, dt, this.lowPower, still);
     this.gradePass.uniforms.uTime.value = t;
     this.gradePass.uniforms.uPush.value = clamp(push, 0, 1);

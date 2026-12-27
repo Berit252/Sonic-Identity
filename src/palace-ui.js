@@ -1,5 +1,6 @@
 import { currentListener } from './account.js';
 import { snapshot } from './archive.js';
+import { Carrier } from './carrier.js';
 import { VOICE_COLOR } from './layers.js';
 
 const get = id => document.getElementById(id);
@@ -65,6 +66,7 @@ function bindRecordings(play, enter) {
     if (collection.hidden) return;
     controls.clearPreview();
     get('revisit').hidden=!archive.saved;
+    get('view-carrier').hidden=!archive.carrier;
     get('recordings').hidden=!archive.takes.length;
     get('take-count').textContent=archive.takes.length;
     list.replaceChildren(...archive.takes.map(row));
@@ -77,7 +79,7 @@ function bindRecordings(play, enter) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden && playing) stop();});
   get('revisit').onclick=()=>{
     panel.close();
-    enter(false);
+    enter();
   };
 }
 
@@ -107,53 +109,73 @@ export function bindPalace(play) {
     save.focus({preventScroll:true});
   };
 
-  async function enter(write, preview = false) {
-    if (play.suspended || controls.busy || play.drag || controls.tiles.drag) return;
+  // Prior palace saves remain accessible from the player's collection.
+  // New saves move the meshes already on the game canvas.
+  function prepare() {
+    if (play.suspended || controls.busy || play.drag || controls.tiles.drag) return false;
     audio.unlock();
     controls.clearPreview();
     play.cancel();
     for (const b of [...play.voices]) play.stopVoice(b,true);
     play.suspended=true;
+    return true;
+  }
+
+  async function enter() {
+    if (!prepare()) return;
     stage.canvas.setAttribute('aria-hidden','true');
     document.body.classList.add('exploring');
     loading.hidden=false;
-    let saved = preview ? snapshot(play) : archive.saved;
-    let saving=write;
     try {
-      const painting=progress(write?8:25);
-      if (write) {
-        saved = await archive.write(play,true);
-        saving=false;
-      }
-      await painting;
       await progress(28);
       const { Palace }=await import('./palace.js');
-      const journey=stage.journey=new Palace(play,saved,exit);
+      const journey=stage.journey=new Palace(play,archive.saved,exit);
       await journey.build(progress);
       loading.hidden=true;
       journey.enter();
     } catch (error) {
       console.warn('Palace unavailable',error);
       exit();
-      if (saving) {
-        get('save-detail').textContent=currentListener() ? 'Check storage and try again' : 'Sign in to save';
+      controls.notice('Unable to open palace');
+    }
+  }
+
+  async function assemble(revisit=false) {
+    if(!prepare()) return;
+    let saving=!revisit && !!archive.owner;
+    try {
+      const source=revisit ? archive.carrier : saving ?
+        await archive.write(play,false,{assemble:true}) : snapshot(play);
+      saving=false;
+      const carrier=new Carrier(play,source);
+      await carrier.enter(revisit);
+    } catch(error) {
+      console.warn('Carrier unavailable',error);
+      exit();
+      if(saving) {
+        get('save-detail').textContent=!currentListener() ? 'Sign in to save' :
+          error.message.includes('tab') ? error.message : 'Check storage and try again';
         dialog.showModal();
-      } else controls.notice('Unable to open palace');
+      } else controls.notice('Unable to assemble');
     }
   }
 
   save.onclick=()=>{
     if (controls.busy || play.drag || controls.tiles.drag || play.suspended) return;
-    get('save-prompt').textContent=archive.owner ? 'Save and build a palace?' : 'Preview the palace?';
+    get('save-prompt').textContent=archive.owner ? 'Save and assemble?' : 'Preview the carrier?';
     get('save-detail').textContent=!archive.owner ? 'Guest progress is temporary' :
-      archive.saved ? 'This replaces your saved palace' : 'Save on this device';
+      archive.carrier ? 'Replace your saved carrier' : 'Keep your tower and sounds';
     dialog.showModal();
   };
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   get('save-cancel').onclick=()=>dialog.close();
   get('save-confirm').onclick=()=>{
     dialog.close();
-    enter(!!archive.owner,!archive.owner);
+    assemble();
+  };
+  get('view-carrier').onclick=()=>{
+    get('account').close();
+    assemble(true);
   };
   bindRecordings(play,enter);
 }

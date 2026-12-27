@@ -28,17 +28,19 @@ Entering the tower from the tile editor starts a visit. Preview the suggested so
 
 The tower keeps 54 blocks. Suggestions leave the player's own tile alone and favor original sounds, then previous replacements, then mixes, with personal recordings last. Within each group, the three most recently archived blocks get a break. A longer silence ranks first, with fewer plays breaking ties. Listening in the tower and approaching a sound in the palace both count. The city collection rotates through clips absent from the tower when possible. Older clips can return as the collection cycles.
 
-The outgoing sound or two-track mix moves to **Sound archive** in the profile. **Swap** restores it to the same block and keeps the current sound in its place. The archive also protects the last copy of a personal recording when it drops out of a rolling mix. At 12 backups **Clear** appears. Listen first and confirm one choice to free a slot. Nothing expires automatically. A voice recording is deleted only after an explicit warning and only if the tower, remaining backups and saved palace no longer use it.
+The outgoing sound or two-track mix moves to **Sound archive** in the profile. **Swap** restores it to the same block and keeps the current sound in its place. The archive also protects the last copy of a personal recording when it drops out of a rolling mix. At 12 backups **Clear** appears. Listen first and confirm one choice to free a slot. Nothing expires automatically. A voice recording is deleted only after an explicit warning and only if the tower, remaining backups, saved carrier and any earlier palace no longer use it.
 
 When full, **Later** keeps all backups and opens the tower. Return via the profile and **New sound**. This option is also available to guests and when a sound or local save fails. Guest changes last until reload.
 
-## Save and explore
+## Save and assemble
 
 For signed-in players, successful takes, current mixes and the sound archive are saved automatically in this browser. In the tower, open the profile and **My recordings** to audition earlier takes. Select a block before opening the profile to use **Mix** to add a take. If storage fails, the page reports the error. Keep the page open and retry saving before signing out.
 
-Tap **Save** and then **Confirm** to save a palace. Each account has one palace slot. Saving again updates the design, layer assignments and exact tower layout, including raised courses and loose blocks. On reloading, the tower uses the saved positions with the most recent mixes and editor selection. It starts silent. **Visit saved palace** in the profile reopens the saved palace without replacing it with newer edits.
+Tap **Save** and then **Confirm**. The 54 blocks roll, rise and interlock on the same canvas. Their centres keep the current bottom-to-top order, with ties resolved by slot within a course. A loose block keeps its reserved slot. If its original course has disappeared, it joins the top. The tower retains the exact positions, colors, designs, recordings and mixes from the save.
 
-In the palace, use the joystick to fly and swipe to look around. Hold the up or down chevrons to change altitude. Release the controls to hover. On desktop use WASD, drag to look, Space to rise and Shift to descend. The flight area extends above, below and between nine floating assemblies. Each is made of whole bars with six of the original 54 sound blocks set into its structure. The map marks active sounds, and the small arrows beside them indicate height. Within 6.4 metres, each recording fades in according to distance and direction. Headphones help you locate the sources. **Exit** or Escape silences the palace and returns to the tower.
+Drag to rotate, pinch or scroll to zoom, and slide two fingers up or down to inspect a detail. Tap a beam to start or stop its loop. Up to five sounds play together and pan with the view. The circular arrow replays the assembly. **Back** or Escape reverses the motion and returns to editing. Reduced motion skips the animation.
+
+Each local account has one carrier slot. **View saved carrier** in the profile reopens the snapshot without overwriting edits made since. Saving again replaces that carrier. An earlier palace stays in its own slot and remains accessible via **Visit saved palace**. Reloading the game restores the carrier’s tower layout with the current mixes. Guest previews are temporary.
 
 Use HTTPS on a phone for accounts and recording. A plain HTTP address on a local network offers a guest preview when Web Crypto is unavailable. For desktop development you can use the loopback URL printed by Vite. Serve the contents of `dist/` from the same origin for repeat visits.
 
@@ -102,6 +104,7 @@ For a permanent edit to the tower, place a new lowercase MP3 in `public/field/`,
 ## Source map
 
 - [Field notes](FIELDNOTES.md) link the Shanghai floor photographs, analysis and interaction references.
+- `src/carrier-plan.js` maps the occupied slots to a connected three-dimensional arrangement. `src/carrier.js` moves the tower meshes and handles rotation, zoom and listening. `src/saved-tiles.js` restores older materials and mixes for saved views.
 - `src/visit.js` handles the new sound and archive screens. `src/rotation.js` ranks suggestions and protects recordings. `src/archive.js` stores mixes, takes, backups and the saved palace for each local profile.
 - [Recording credits](public/field/CREDITS.md) list the 27 records, attribution, licences and all 54 time ranges.
 - `src/tile-patterns.js` and `src/block-textures.js` draw the repeats, joints, corners and surface wear.

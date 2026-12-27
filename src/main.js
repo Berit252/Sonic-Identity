@@ -6,6 +6,7 @@ import './account.css';
 import './mobile.css';
 import './editor.css';
 import './palace.css';
+import './carrier.css';
 import './visit.css';
 
 const film = new Prologue(bindAccount());

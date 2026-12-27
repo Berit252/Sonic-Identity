@@ -45,7 +45,7 @@ export async function run(film) {
   const frame = (now) => {
     const step = last ? Math.max(0, now - last) : 0;
     last = now;
-    if (stage.play?.suspended) {
+    if (stage.play?.suspended && !stage.carrier) {
       stage.journey?.frame(Math.min(step / 1000, .1));
       requestAnimationFrame(frame);
       return;

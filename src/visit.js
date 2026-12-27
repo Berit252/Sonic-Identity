@@ -292,7 +292,7 @@ export class Visit {
     this.stop();
     const block=this.play.blocks[entry.block];
     const remaining=this.archive.history.filter(h=>h!==entry);
-    const drops=unusedTakes(entry,this.play.blocks.map(sources),remaining,this.archive.saved);
+    const drops=unusedTakes(entry,this.play.blocks.map(sources),remaining,this.archive.saved,this.archive.carrier);
     get('backup-question').textContent=clear ? 'Clear this backup?' : 'Swap back on block '+pad(block.id+1)+'?';
     get('backup-note').textContent=clear ? titleOf(entry.layers)+(drops.length ?
       ' · This permanently deletes '+drops.length+' unused voice recording'+(drops.length===1?'':'s')+'.' : ' · This cannot be undone.') :

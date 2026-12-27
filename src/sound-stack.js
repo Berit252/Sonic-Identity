@@ -33,7 +33,10 @@ export class SoundStack {
     this.time = 0;
     this.reduced = stage.reduced;
     this.audio = new FieldAudio((b, error) => {
-      if (this.stage.journey) {
+      if (this.stage.carrier) {
+        this.audio.stop(b);
+        this.stage.carrier.hint('Sound unavailable');
+      } else if (this.stage.journey) {
         this.audio.stop(b);
         b.unavailable = true;
         this.stage.journey.soundError();

@@ -64,11 +64,11 @@ export function rotate(history, outgoing, remove = null) {
 
 // A recording can be shared across several blocks, backups, and the palace.
 // Only an explicitly discarded entry can release the last copy.
-export function unusedTakes(entry, mixes, history, saved) {
+export function unusedTakes(entry, mixes, history, ...snapshots) {
   if (!entry) return [];
   const referenced=new Set([
     ...mixes.flat(), ...history.flatMap(item=>item.layers),
-    ...(saved?.blocks.flatMap(b=>b.layers || []) || [])
+    ...snapshots.flatMap(s=>s?.blocks.flatMap(b=>b.layers || []) || [])
   ].map(l=>l?.takeId).filter(Boolean));
   return [...new Set(entry.layers.map(l=>l.takeId).filter(id=>id && !referenced.has(id)))];
 }

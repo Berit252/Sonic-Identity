@@ -1,10 +1,7 @@
 import * as THREE from 'three';
 import { masonry, islands, assembly } from './palace-plan.js';
-import { mulberry32, createBlockAtlas } from './block-textures.js';
-import { applyTileGlaze, tileState } from './block-tower.js';
-import { PLAYER_SLOT, loadBox } from './echo-box.js';
-import { paint } from './tile-editor.js';
-import { tileDesign } from './tile-patterns.js';
+import { mulberry32 } from './block-textures.js';
+import { restoreTiles } from './saved-tiles.js';
 
 const slate = 0x39434b, stone = 0x59636b, bronze = 0xaa7653;
 const coral = 0xff542b, ivory = 0xffe5b8;
@@ -186,65 +183,14 @@ export function architecture(scene, pillars, stage) {
   return {chimes:chimes.finish(),lights:lights.finish(),dome};
 }
 
-// Reuse the tower geometry and textures, with independent uniforms so a
-// previous save can be visited after changing the studio palette or mix.
 export async function mountTiles(scene, stage, pillars, saved, owned) {
-  const tower = stage.tower;
-  const identical = JSON.stringify(stage.finish) === JSON.stringify(saved.finish);
-  const surfaces = new Map();
-  const key = design => [design.family,design.version,...design.palette].join('/');
-  for (const b of tower.blocks) {
-    if (b.mesh.isMesh) surfaces.set(key(b.mesh.userData.design), b.mesh.material.map);
-  }
+  await restoreTiles(stage,pillars,saved,owned);
   for (const p of pillars) {
-    const source = tower.blocks[p.id];
-    const state = p.state = tileState();
-    if (p.layers) {
-      state.uLayered.value = 1;
-      state.uSplit.value = Number(p.layers.length===2);
-      state.uPriorTint.value = p.layers[0].recording ? 0 : 1;
-      state.uPrevious.value.set(p.layers[0].color);
-      state.uNewest.value.set(p.layers.at(-1).color);
-    }
-    let root;
-    if (p.id===PLAYER_SLOT && saved.finish) {
-      if (identical) {
-        root = source.mesh.clone(true);
-        for (const child of [...root.children]) if (child.isLineSegments) child.removeFromParent();
-        root.traverse(m => {
-          if (!m.isMesh) return;
-          const mat = m.material = m.material.clone();
-          if (mat.userData.echoSurface) applyTileGlaze(mat,state,true);
-        });
-      } else {
-        const box = await loadBox(saved.finish.index,tower);
-        root = box.root;
-        paint(box.surface,tileDesign(saved.finish.tile),saved.finish.colors);
-        box.surface.emissiveMap = box.surface.map;
-        applyTileGlaze(box.surface,state,true);
-        root.traverse(m => {
-          if (!m.isMesh) return;
-          owned.add(m.geometry);
-          for (const value of Object.values(m.material)) if (value?.isTexture) owned.add(value);
-        });
-      }
-    } else {
-      let map = surfaces.get(key(p.design));
-      if (!map) {
-        const atlas = createBlockAtlas({id:p.id,seed:p.id,design:p.design});
-        map = new THREE.CanvasTexture(atlas.canvas);
-        map.colorSpace = THREE.SRGBColorSpace;
-        owned.add(map);
-      }
-      const material = applyTileGlaze(new THREE.MeshStandardMaterial({map,roughness:.53,metalness:.09}),state);
-      const geometry = source.mesh.geometry || tower.blocks[0].mesh.geometry;
-      root = new THREE.Mesh(geometry,material);
-    }
+    const root=p.mesh, source=stage.tower.blocks[p.id];
     const {rx,ry,rz}=angles(p);
     root.rotation.set(rx,ry,rz,'YZX');
     root.scale.set(2.975/source.length,.486/.47,.983/.986).multiplyScalar(p.unit);
     root.position.set(p.x,p.y,p.z);
-    root.traverse(m => { if(m.isMesh) m.castShadow = m.receiveShadow = true; });
     root.userData.palaceTile = true;
     scene.add(root);
   }

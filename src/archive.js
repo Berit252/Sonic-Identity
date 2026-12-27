@@ -93,6 +93,7 @@ export class TowerArchive {
       if (project) {
         this.takes = project.takes;
         this.saved = project.saved;
+        this.carrier = project.carrier;
         this.mixes = project.mixes;
         this.history = project.history || [];
         this.recent = project.recent || [];
@@ -107,9 +108,10 @@ export class TowerArchive {
   }
 
   restore(play) {
-    restoreBoard(play.layout, this.saved);
+    const board=this.carrier ?? this.saved;
+    restoreBoard(play.layout, board);
     for (const b of play.blocks) {
-      const layers = this.mixes ? this.mixes[b.id] : this.saved?.blocks[b.id]?.layers;
+      const layers = this.mixes ? this.mixes[b.id] : board?.blocks[b.id]?.layers;
       if (layers) play.setLayers(b, layers);
     }
   }
@@ -148,10 +150,11 @@ export class TowerArchive {
     return task;
   }
 
-  async commit(play, palace, { block, next, remove, arrival = false }) {
+  async commit(play, palace, { block, next, remove, arrival = false, assemble = false }) {
     if (this.owner && (!this.db || this.owner !== currentListener()?.salt)) throw Error('No local profile');
     const mixes = play.blocks.map(mixOf);
     const saved = palace ? snapshot(play) : this.saved;
+    const carrier = assemble ? snapshot(play) : this.carrier;
     const pending = [...this.pending];
     let history = this.history;
     let recent = this.recent;
@@ -166,7 +169,7 @@ export class TowerArchive {
       if (history.length<CAPACITY || !history.includes(remove)) throw Error('Archive changed');
       history = history.filter(item=>item!==remove);
     }
-    const discarded = unusedTakes(remove,mixes,history,saved);
+    const discarded = unusedTakes(remove,mixes,history,saved,carrier);
     const takes = this.takes.filter(t=>!discarded.includes(t.id));
     const round = this.round + Number(arrival);
     const revision = this.revision + 1;
@@ -184,7 +187,7 @@ export class TowerArchive {
           const audio = tx.objectStore('takes');
           for (const [id, clip] of pending) audio.put(clip, [this.owner, id]);
           for (const id of discarded) audio.delete([this.owner,id]);
-          projects.put({ mixes, takes, saved, history, recent, round, revision }, this.owner);
+          projects.put({ mixes, takes, saved, carrier, history, recent, round, revision }, this.owner);
         } catch (error) {
           reject(error);
           tx.abort();
@@ -215,6 +218,7 @@ export class TowerArchive {
     }
     this.saved = saved;
     this.mixes = mixes;
-    return saved;
+    this.carrier = carrier;
+    return assemble ? carrier : saved;
   }
 }
