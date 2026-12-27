@@ -24,7 +24,7 @@ The 18 families each have three drawn versions. Three repeats cover each upper f
 
 ## Listening and play
 
-[GeoSound](https://experiments.withgoogle.com/geosound) uses contact between shapes and pegs to generate sound. [Blob Opera](https://artsandculture.google.com/story/3-ways-to-play-with-blob-opera/kgWhSAKNwMUW4A) connects a drag gesture to an audible change. [Incredibox](https://www.incredibox.com/) lets a player build a mix by assigning sounds to figures. Here a collision trades positions and briefly makes two unpitched recordings interrupt one another. Moving upward shortens a captured piece of a voice or noise. Moving downward reverses time.
+[GeoSound](https://experiments.withgoogle.com/geosound) uses contact between shapes and pegs to generate sound. [Blob Opera](https://artsandculture.google.com/story/3-ways-to-play-with-blob-opera/kgWhSAKNwMUW4A) connects a drag gesture to an audible change. [Incredibox](https://www.incredibox.com/) lets a player build a mix by assigning sounds to figures. Here a collision trades positions and briefly makes two unpitched recordings interrupt one another. Moving a block into the bottom third reverses its recording. Moving it back up resumes forward playback.
 
 [The tower log](public/field/CREDITS.md) pairs each of the 54 blocks with its own excerpt from the creator’s recordings. The [archive log](public/presets/CREDITS.md) covers the other six original excerpts and the retained field recordings, including the cricket market, Guzhong Park and rain on Chongming.
 

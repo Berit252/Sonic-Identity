@@ -5,17 +5,10 @@ import { original, mixGains } from './layers.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
 const BASE = import.meta.env?.BASE_URL ?? './';
 
-// There is no clock quantisation or pitch control. Move between a full take,
-// a syllable held in a loop, and the same tape running backwards.
+// Keep the whole take playing. Only the bottom third changes direction.
 export function playbackAt(x, y) {
   const pan = clamp(x, -1, 1);
-  if (y < -0.34) return { pan, mode: 'reverse' };
-  if (y > 0.34) {
-    const periods = [0.62, 0.47, 0.34, 0.245, 0.17, 0.116, 0.082];
-    const i = Math.min(periods.length - 1, Math.floor((y - 0.34) * 11));
-    return { pan, mode: 'repeat', seconds: periods[i] };
-  }
-  return { pan, mode: 'straight' };
+  return { pan, mode: y < -0.34 ? 'reverse' : 'straight' };
 }
 
 // Pick one continuous scene. A sustained sound and a transient both count,
@@ -55,24 +48,13 @@ function softenEnds(pcm, rate) {
 }
 
 function prepareSource(ctx, voice, effect) {
-  const original = voice.buffer;
-  const sr = original.sampleRate;
-  const data = original.getChannelData(0);
-  if (effect.mode === 'straight') return original;
-  if (effect.mode === 'reverse') {
-    if (!voice.backwards) {
-      voice.backwards = ctx.createBuffer(1, data.length, sr);
-      voice.backwards.copyToChannel(data.slice().reverse(), 0);
-    }
-    return voice.backwards;
+  if (effect.mode === 'straight') return voice.buffer;
+  if (!voice.backwards) {
+    const data = voice.buffer.getChannelData(0);
+    voice.backwards = ctx.createBuffer(1, data.length, voice.buffer.sampleRate);
+    voice.backwards.copyToChannel(data.slice().reverse(), 0);
   }
-  const count = Math.min(data.length, Math.round(sr * effect.seconds));
-  const slice = ctx.createBuffer(1, count, sr);
-  const pcm = slice.getChannelData(0);
-  const i = Math.min(data.length - count, voice.anchor);
-  pcm.set(data.subarray(i, i + count));
-  softenEnds(pcm, sr);
-  return slice;
+  return voice.backwards;
 }
 
 function releaseSource(node, now) {
@@ -248,12 +230,6 @@ export class FieldAudio {
     const ctx = this.ctx;
     const last = voice.source;
     const phase = last ? (now - last.at + last.offset) % last.player.buffer.duration : 0;
-    // Capture the actual cursor when the listener first crosses the upper band.
-    // Keep this onset while the length changes, so one word can be squeezed.
-    if (effect.mode === 'repeat' && last?.mode !== 'repeat') {
-      const cursor = last?.mode === 'reverse' ? voice.buffer.duration - phase : phase;
-      voice.anchor = Math.floor(cursor * voice.buffer.sampleRate);
-    }
     const player = ctx.createBufferSource(),
       fader = ctx.createGain();
     player.buffer = prepareSource(ctx, voice, effect);
@@ -265,17 +241,10 @@ export class FieldAudio {
     };
     fader.gain.setValueAtTime(0, now);
     fader.gain.setTargetAtTime(1, now, 0.012);
-    let offset = 0;
-    if (last && effect.mode !== 'repeat') {
-      const t =
-        last.mode === 'repeat'
-          ? voice.anchor / voice.buffer.sampleRate + phase
-          : last.mode === 'reverse'
-            ? voice.buffer.duration - phase
-            : phase;
-      offset = (effect.mode === 'reverse' ? voice.buffer.duration - t : t) % player.buffer.duration;
-    }
-    player.start(now, Math.max(0, offset));
+    // Mirror the cursor when changing direction so the same instant is heard.
+    const duration = player.buffer.duration;
+    const offset = last && last.mode !== effect.mode ? (duration - phase) % duration : phase;
+    player.start(now, offset);
     releaseSource(last, now);
     voice.source = { player, fader, mode: effect.mode, at: now, offset };
   }
@@ -292,7 +261,7 @@ export class FieldAudio {
       return;
     }
     const now = this.ctx.currentTime;
-    if (effect.mode !== old.mode || effect.seconds !== old.seconds) this.play(voice, effect);
+    if (effect.mode !== old.mode) this.play(voice, effect);
     if (space && voice.panner.positionX) {
       if (!voice.counted && volume>.3) {
         this.archive?.heard(block);

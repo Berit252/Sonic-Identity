@@ -56,8 +56,9 @@ test('panning and time edits never transpose the recording', () => {
   assert.ok(playbackAt(-0.7, 0).pan < 0);
   assert.ok(playbackAt(0.7, 0).pan > 0);
   assert.equal(playbackAt(0.3, -0.8).mode, 'reverse');
-  assert.equal(playbackAt(0, 0.6).mode, 'repeat');
-  assert.ok(playbackAt(0, 0.82).seconds < playbackAt(0, 0.44).seconds);
+  for (const y of [0.34, 0.35, 0.6, 0.82, 1]) {
+    assert.deepEqual(playbackAt(0.4, y), { mode: 'straight', pan: 0.4 });
+  }
   const source = readFileSync(new URL('../src/field-audio.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /createOscillator|playbackRate|detune/);
 });
@@ -116,10 +117,10 @@ test('the game, archive and palace use English throughout', () => {
   assert.match(body, /aria-expanded="false" aria-controls="how-to-play"/);
   assert.match(guide, /How to play<\/h2>\s*<dl>/);
   assert.match(guide, /Tap a block.*Play \/ stop/);
-  assert.match(guide, /Top third.*shorter loops/);
+  assert.doesNotMatch(guide, /Top third|shorter loops|Drag sideways|Empty a layer|New sound|Archive/i);
+  assert.doesNotMatch(body, /Drag up to loop/i);
   assert.match(guide, /Bottom third.*Reverse/);
   assert.match(guide, /3 dashed slots/);
-  assert.match(guide, /Empty a layer.*Rows rise/);
   assert.match(guide, /Press Esc.*Close.*reset/);
   assert.doesNotMatch(guide, /tilt|fall|collapse|rebuild/);
   const add = guide.split('<h3>Add a sound</h3>')[1];

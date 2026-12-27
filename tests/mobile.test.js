@@ -82,15 +82,14 @@ test('portrait samples leave space for the controls and have separate finger tar
   }
 });
 
-test('a parked block stays within reach and both extremes of the sound range still work', () => {
+test('a parked block stays within reach with normal playback up high and reverse down low', () => {
   const h = 844;
   const layout = phoneLayout(390, 146, 742);
   const high = limitY(1, h, layout), low = limitY(-1, h, layout);
   assert.ok((1 - high) * h / 2 > layout.top);
   assert.ok((1 - low) * h / 2 < layout.bottom);
   const sound = (p) => playbackAt(0, soundY(p, h, layout));
-  assert.equal(sound(high).mode, 'repeat');
-  assert.equal(sound(high).seconds, playbackAt(0, 1).seconds);
+  assert.deepEqual(sound(high), {mode:'straight', pan:0});
   assert.equal(sound((high + low) / 2).mode, 'straight');
   assert.equal(sound(low).mode, 'reverse');
   assert.equal(limitY(0.8, h, null), 0.8);

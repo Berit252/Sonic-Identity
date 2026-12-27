@@ -162,9 +162,15 @@ test('unequal loops share a clock, gain ratio and panner through every time effe
   await audio.start(b);
   const old = audio.voices.get(b);
   const [a, c] = old.tracks;
-  for (const y of [0, 0.8, -0.7, 0]) {
+  const initial = old.tracks.map(t => t.source.player);
+  for (const y of [0, 0.35, 0.8, 1, -0.7, 0]) {
     audio.ctx.currentTime += 0.2;
     audio.position(b, 0.4, y, 0.56);
+    for (const [i, track] of old.tracks.entries()) {
+      if (y > 0) assert.equal(track.source.player, initial[i]);
+      assert.equal(track.source.player.buffer.duration, track.buffer.duration);
+      assert.equal(track.source.mode, y < 0 ? 'reverse' : 'straight');
+    }
     assert.equal(a.source.player.at, c.source.player.at);
     assert.equal(a.mix.gain.value, 0.2);
     assert.equal(c.mix.gain.value, 0.8);

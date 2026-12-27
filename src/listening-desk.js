@@ -135,8 +135,7 @@ export class ListeningDesk {
       else if (target?.slot) text = target.top ? 'Stack on top' : 'Return to slot';
       else {
         const effect = playbackAt(drag.p.x, soundY(drag.p.y, stage.height, stage.phone));
-        text = effect.mode === 'repeat' ? 'Loop · ' + Math.round(1000 * effect.seconds) + ' ms'
-          : effect.mode === 'reverse' ? 'Reverse' : 'Keep playing';
+        text = effect.mode === 'reverse' ? 'Reverse' : 'Keep playing';
       }
     } else if (this.current) text = this.hasMatch ? 'Tap lit block' : this.current.preset.label + ' · Tap to mix';
     else if (this.message) text = this.message;
