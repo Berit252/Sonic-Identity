@@ -4,6 +4,7 @@ import { Microphone } from './microphone.js';
 import { MAX_AUDIO_SECONDS } from './audio-analysis.js';
 import { soundY } from './mobile-layout.js';
 import { playbackAt } from './field-audio.js';
+import { CAPACITY, displacedVoice } from './rotation.js';
 
 const element = (id) => document.getElementById(id);
 const number = (b) => String(b.id + 1).padStart(2, '0');
@@ -102,8 +103,9 @@ export class ListeningDesk {
       item.button.setAttribute('aria-label', (item === tile ? 'Cancel ' : 'Preview ') + item.preset.label);
     }
     const colors = tile ? nextLayers(block ?? {}, tile.take) : layers;
+    this.mix.hidden = colors?.length===1;
     this.mix.style.setProperty('--prev', colors?.[0].color ?? baseColor(block));
-    this.mix.style.setProperty('--next', colors?.[1].color ?? PRESETS[0].color);
+    this.mix.style.setProperty('--next', colors?.at(-1).color ?? PRESETS[0].color);
     element('previous').textContent = percent(PREVIOUS) + ' Previous';
     element('newest').textContent = percent(NEWEST) + ' New';
     let status = '';
@@ -111,7 +113,7 @@ export class ListeningDesk {
       status =
         'Block ' +
         number(block) +
-        (layers ? ' · ' + layers[0].label + ' + ' + layers[1].label : ' selected.');
+        (layers ? ' · ' + layers.map(l=>l.label).join(' + ') : ' selected.');
     if (tile) status = tile.preset.label + ' selected.';
     if (this.busy) status = this.busy.message;
     element('status').textContent = this.message || status;
@@ -173,11 +175,25 @@ export class ListeningDesk {
 
   attach(block, take) {
     if (this.busy) return;
+    if (!this.makeRoom(block)) return;
     this.audio.unlock();
     this.clearPreview();
     this.play.install(block, take);
     this.play.stage.archive.write(this.play).catch(() => this.notice('Mix not saved'));
     this.refresh();
+  }
+
+  makeRoom(block, checkOnly=false) {
+    const { archive }=this.play.stage;
+    const old=displacedVoice(block,this.play.blocks,archive.history);
+    if (!old) return true;
+    if (archive.history.length>=CAPACITY) {
+      this.clearPreview();
+      this.play.visit.openArchive(true);
+      return false;
+    }
+    if (!checkOnly) archive.history.unshift(old);
+    return true;
   }
 
   cancel() {
@@ -194,6 +210,7 @@ export class ListeningDesk {
     const block = this.play.focus;
     this.clearPreview();
     if (!block) return this.notice('Pick a block first');
+    if (!this.makeRoom(block,true)) return;
     this.audio.unlock();
     const job = (this.busy = { mic: new Microphone(), message: 'Allow mic access' });
     this.audio.quietTower(true);
@@ -211,10 +228,11 @@ export class ListeningDesk {
       const take = await this.audio.decodeTake(blob);
       if (this.busy !== job) return;
       const archive = this.play.stage.archive;
+      if (!this.makeRoom(block)) return;
       this.play.install(block, archive.capture(block, { ...take, color: VOICE_COLOR, label: 'Voice' }));
       try {
         await archive.write(this.play);
-        this.notice('Voice saved');
+        this.notice(archive.owner ? 'Voice saved' : 'Guest session only');
       } catch {
         this.notice('Voice not saved');
       }

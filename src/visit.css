@@ -1,0 +1,88 @@
+.sound-sheet {
+  width:min(390px,100vw - 28px);
+  max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  padding:16px 22px 12px;
+  border:1px solid #fff5;
+  color:var(--paper);
+  border-radius:23px;
+  background:var(--grain) #090909;
+  box-shadow:0 22px 66px #000c;
+  color-scheme:dark;
+  font:440 17px/1.25 var(--grid);
+}
+.sound-sheet::backdrop { background:#000a; backdrop-filter:blur(5px); }
+.sound-sheet h2 {font:520 clamp(24px,7.2vw,30px)/1.1 var(--grid);margin:8px 0 18px;letter-spacing:-.035em}
+.sound-sheet header,.sound-row,.swap-caption,.backup-row,.sound-actions {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.sound-sheet header {color:#bbb;font-size:16px;}
+.sound-sheet button {min-height:44px;min-width:44px;}
+.sound-sheet button:active {opacity:.7;}
+.sound-sheet button:disabled {opacity:.5;}
+.sound-sheet button:focus-visible {outline-offset:1px}
+.sound-sheet p {font:430 15px/1.3 var(--grid);color:#ccc;margin:15px 0;text-wrap:balance;}
+.sound-sheet header button {font-size:16px;color:#eee;}
+.sound-sheet .listen {display:flex;align-items:center;text-align:left;gap:10px;min-width:0;flex:1;}
+.sound-sheet .listen-icon {
+  display:grid;
+  place-items:center;
+  width:37px;
+  height:37px;
+  border-radius:50%;
+  background:white;
+  color:#0a0a0a;
+  flex:none;
+}
+.listen-icon::before {
+  content:'';width:0;height:0;margin-left:3px;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid;
+}
+.listen[aria-pressed=true] .listen-icon::before {border:0;background:currentColor;width:10px;height:10px;margin:0;}
+.sound-sheet svg {width:21px;height:21px;flex:none;}
+#incoming-title {font-size:20px;font-weight:510;}
+#another-sound {display:grid;place-items:center;border:1px solid #fff4;border-radius:50%;}
+#incoming-wave {width:100%;height:52px;display:block;margin:14px auto 22px;}
+.swap-caption {font-size:15px;color:#bbb;padding:14px 0 8px;border-top:1px solid #fff3;}
+.old-sound .listen-icon,.backup-row .listen-icon {color:white;background:transparent;border:1px solid #fff6;}
+#another-block {font-size:16px;}
+#visit-status {text-align:center;margin:16px 0;}
+.sound-actions button, #visit-live>button {min-height:49px;border-radius:30px;flex:1;border:1px solid #fff6;}
+.sound-actions button:last-child,#visit-stop {background:white;color:#070707;font-weight:500;}
+#visit-mic {display:flex;align-items:center;justify-content:center;gap:6px;}
+#visit-add {flex:1.3;}
+#visit-later {width:100%;color:#bbb;font-size:16px;margin-top:3px;}
+#visit-clock {display:block;font-size:26px;text-align:center;padding:40px 0;}
+#visit-live>button {width:100%;margin:5px 0;}
+#backups header h2 {font-size:23px;margin:0;color:white;}
+#backups-close {font-size:27px;margin-right:-9px;}
+#backups {padding:16px 18px;}
+#backup-list {overflow:auto;max-height:58dvh;touch-action:pan-y;overscroll-behavior:contain;}
+.backup-row {border-top:1px solid #fff3;gap:5px;font-size:15px;}
+.backup-row button {min-height:56px;}
+.backup-row .listen {padding:9px 0;gap:7px;}
+.backup-row .listen-icon {width:30px;height:30px;}
+.backup-row small {display:block;font-size:13px;margin-top:4px;color:#bbb;}
+#backup-confirm {padding:24px;}
+#backup-confirm h2 {font-size:22px;}
+#past-count, #resume-sound span {margin-left:auto;color:#bbb;}
+@media(max-width:355px),(max-height:600px) {
+  .sound-sheet { padding:10px 15px 6px; }
+  .sound-sheet h2 { margin:4px 0 10px; }
+  #incoming-wave {height:35px;margin:9px auto 15px;}
+  #visit-status {margin:10px 0;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+  #arrival {width:min(600px,100vw - 34px);padding:10px 20px;}
+  #arrival header {float:right;}
+  #arrival h2 {min-height:44px;margin:0;display:flex;align-items:center;}
+  #visit-pick {display:grid;grid-template-columns:1fr 1fr;column-gap:25px;}
+  #incoming-wave {grid-area:2/1;height:31px;margin:5px 0;}
+  .swap-caption {grid-area:1/2;border:0;padding:0;}
+  #visit-clock {padding:6px 0;}
+  #visit-live>button {width:48%;}
+  #visit-status {margin:7px 0;}
+  #visit-later {margin:0;}
+}

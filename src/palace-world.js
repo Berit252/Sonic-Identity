@@ -201,9 +201,10 @@ export async function mountTiles(scene, stage, pillars, saved, owned) {
     const state = p.state = tileState();
     if (p.layers) {
       state.uLayered.value = 1;
+      state.uSplit.value = Number(p.layers.length===2);
       state.uPriorTint.value = p.layers[0].recording ? 0 : 1;
       state.uPrevious.value.set(p.layers[0].color);
-      state.uNewest.value.set(p.layers[1].color);
+      state.uNewest.value.set(p.layers.at(-1).color);
     }
     let root;
     if (p.id===PLAYER_SLOT && saved.finish) {

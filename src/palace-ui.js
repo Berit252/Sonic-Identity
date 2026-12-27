@@ -61,7 +61,7 @@ function bindRecordings(play, enter) {
     return item;
   }
   get('profile').addEventListener('click',()=>{
-    collection.hidden=!archive.owner || currentListener()?.salt!==archive.owner;
+    collection.hidden=!!archive.owner && currentListener()?.salt!==archive.owner;
     if (collection.hidden) return;
     controls.clearPreview();
     get('revisit').hidden=!archive.saved;

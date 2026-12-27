@@ -22,9 +22,19 @@ On first visit, choose **Sign up** and enter a username (2–24 letters, numbers
 
 This static prototype uses local profiles on one browser and origin. It stores a salted PBKDF2 password verifier, a local session and the editor choice in browser storage. Use a demo password. Anyone with control of the browser can access local data. Clearing site data removes accounts and saved work. There is no server authentication, recovery or cross-device syncing.
 
+## One sound per visit
+
+Entering the tower from the tile editor starts a visit. Preview the suggested sound and the existing block, change either choice, then tap **Add sound**. **Record** accepts up to 15 seconds from the microphone. Stop to add the take or cancel to return to the selection. Returning from the palace stays in the same visit.
+
+The tower keeps 54 blocks. Suggestions leave the player's own tile alone and favor original sounds, then previous replacements, then mixes, with personal recordings last. Within each group, the three most recently archived blocks get a break. A longer silence ranks first, with fewer plays breaking ties. Listening in the tower and approaching a sound in the palace both count. The city collection rotates through clips absent from the tower when possible. Older clips can return as the collection cycles.
+
+The outgoing sound or two-track mix moves to **Sound archive** in the profile. **Swap** restores it to the same block and keeps the current sound in its place. The archive also protects the last copy of a personal recording when it drops out of a rolling mix. At 12 backups **Clear** appears. Listen first and confirm one choice to free a slot. Nothing expires automatically. A voice recording is deleted only after an explicit warning and only if the tower, remaining backups and saved palace no longer use it.
+
+When full, **Later** keeps all backups and opens the tower. Return via the profile and **New sound**. This option is also available to guests and when a sound or local save fails. Guest changes last until reload.
+
 ## Save and explore
 
-For signed-in players, successful takes and current mixes are stored in IndexedDB on this device. The player hears the same normalized audio on return. Each take remains in the profile even after another layer replaces it. In the tower, open the profile and **My recordings** to audition earlier takes. Select a block before opening the profile to use **+** to mix in a take. If storage fails, the page reports the error. Keep the page open and retry saving before signing out.
+For signed-in players, successful takes, current mixes and the sound archive are saved automatically in this browser. In the tower, open the profile and **My recordings** to audition earlier takes. Select a block before opening the profile to use **Mix** to add a take. If storage fails, the page reports the error. Keep the page open and retry saving before signing out.
 
 Tap **Save** and then **Confirm** to save a palace. Each account has one palace slot. Saving again updates the design, layer assignments and exact tower layout, including raised courses and loose blocks. On reloading, the tower uses the saved positions with the most recent mixes and editor selection. It starts silent. **Visit saved palace** in the profile reopens the saved palace without replacing it with newer edits.
 
@@ -56,7 +66,7 @@ The game opens with “Which sounds belong to you?” The round three-line butto
 
 1. Six floating tiles carry sounds from a collection of twenty. In portrait they sit in a row above the mic. Tap one to preview, then tap a tower block to mix it in. Tap the same tile again to cancel. You can also drag it directly onto the tower. **Shuffle** changes all six choices. Each cycle includes all twenty once. Changing the choices leaves the tower and its mixes intact.
 2. To add a live sound, tap a tower block, tap the microphone, allow access and tap the stop square to add the take. The input closes automatically after 15 seconds. The cross or Escape cancels the take. Playback is muted during capture. The app has no recording server or cloud storage.
-3. Each block begins with a single source at unity gain. Each addition retains only the most recent previous track at 20% gain and the new track at 80%. Both start together and loop independently. A third sound discards the oldest. The split describes linear amplitude gain before the shared spatial processing and master limiter. Perceived loudness also depends on the material.
+3. Each block and each visit replacement begins with a single source at unity gain. Mixing a tile or recording into a block retains the most recent previous track at 20% gain and the new track at 80%. Both start together and loop independently. A third sound moves the oldest track out of the active mix. The split describes linear amplitude gain before the shared spatial processing and master limiter. Perceived loudness also depends on the material.
 4. A translucent glaze preserves the original tile pattern. A small diamond and a fine inlay mark the 20/80 split on each edited face. The smaller portion follows the previous sound. Repeated colors alternate between two shades of the same hue. Muting and resetting keep the mix. Guest sessions last until reload.
 
 ## Replacing the twenty demo sounds
@@ -92,6 +102,7 @@ For a permanent edit to the tower, place a new lowercase MP3 in `public/field/`,
 ## Source map
 
 - [Field notes](FIELDNOTES.md) link the Shanghai floor photographs, analysis and interaction references.
+- `src/visit.js` handles the new sound and archive screens. `src/rotation.js` ranks suggestions and protects recordings. `src/archive.js` stores mixes, takes, backups and the saved palace for each local profile.
 - [Recording credits](public/field/CREDITS.md) list the 27 records, attribution, licences and all 54 time ranges.
 - `src/tile-patterns.js` and `src/block-textures.js` draw the repeats, joints, corners and surface wear.
 - `src/cover.js` frames the title and controls the camera movement. `src/intro-glass.js` renders the glass, droplets and light patterns. `src/prologue.js` handles entry, playback and pause.

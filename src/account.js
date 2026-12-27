@@ -94,18 +94,14 @@ export function bindAccount() {
     form.hidden = !!user;
     signOut.hidden = !user;
     guest.hidden = true;
-    info.hidden = true;
+    info.hidden = false;
+    info.textContent = 'Saved in this browser only';
     if (user) {
       title.textContent = user.name;
-      if (document.body.classList.contains('is-playing')) {
-        info.textContent = 'On this device';
-        info.hidden = false;
-      }
     } else if (!crypto.subtle) {
       guest.hidden = false;
       form.hidden = true;
       title.textContent = 'Guest';
-      info.hidden = false;
       info.textContent = 'Login & mic need HTTPS.';
     }
     dialog.showModal();

@@ -153,7 +153,10 @@ export class FieldAudio {
             if (!r.ok) throw Error(name + ' ' + r.status);
             return r.arrayBuffer();
           })
-          .then((bytes) => this.ctx.decodeAudioData(bytes));
+          .then((bytes) => {
+            const ctx = this.ctx || (this.decoder ??= new OfflineAudioContext(1,1,44100));
+            return ctx.decodeAudioData(bytes);
+          });
       this.cache.set(key, task.catch((error) => {
         this.cache.delete(key);
         throw error;
@@ -230,6 +233,7 @@ export class FieldAudio {
         return { buffer, mix };
       });
       this.play(voice, voice.effect);
+      if (!space) this.archive?.heard(block);
     } catch (error) {
       if (this.voices.get(block) === voice) this.onError(block, error);
     }
@@ -290,6 +294,10 @@ export class FieldAudio {
     const now = this.ctx.currentTime;
     if (effect.mode !== old.mode || effect.seconds !== old.seconds) this.play(voice, effect);
     if (space && voice.panner.positionX) {
+      if (!voice.counted && volume>.3) {
+        this.archive?.heard(block);
+        voice.counted = true;
+      }
       if (Math.abs(space.pan - voice.space.pan) + Math.abs(space.depth - voice.space.depth) +
           Math.abs(space.elevation - voice.space.elevation) > .004) {
         voice.panner.positionX.setTargetAtTime(space.pan, now, .024);

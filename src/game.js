@@ -5,6 +5,7 @@ import { Opening } from './opening.js';
 import { matchFrame } from './framing.js';
 import { TowerArchive } from './archive.js';
 import { bindPalace } from './palace-ui.js';
+import { Visit } from './visit.js';
 
 function startGame(stage) {
   // Bind the game only once the chosen model is in the tower. This also
@@ -15,6 +16,7 @@ function startGame(stage) {
   bindPalace(play);
   document.body.classList.add('is-playing');
   play.update(0, stage.lastNow / 1000);
+  play.visit = new Visit(play);
 }
 
 export async function run(film) {

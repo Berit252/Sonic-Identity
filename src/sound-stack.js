@@ -347,10 +347,11 @@ export class SoundStack {
 
   setLayers(b, layers) {
     b.layers = layers;
+    b.state.uSplit.value = Number(layers.length===2);
     b.previousColor ??= new THREE.Color();
     b.nextColor ??= new THREE.Color();
     b.previousColor.set(b.layers[0].color);
-    b.nextColor.set(b.layers[1].color);
+    b.nextColor.set(b.layers.at(-1).color);
     if (!b.state.uLayered.value) {
       b.state.uPrevious.value.copy(b.previousColor);
       b.state.uNewest.value.copy(b.nextColor);

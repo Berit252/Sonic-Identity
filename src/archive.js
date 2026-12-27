@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { currentListener } from './account.js';
+import { CAPACITY, pastSound, rotate, sourceKey, unusedTakes } from './rotation.js';
 
 // The archive contains only data. GPU resources and AudioNodes stay in this page.
 function mixOf(block) {
@@ -76,6 +77,12 @@ export class TowerArchive {
     this.owner = currentListener()?.salt;
     this.takes = [];
     this.pending = new Map();
+    this.history = [];
+    this.recent = [];
+    this.activity = {};
+    this.revision = 0;
+    this.round = 0;
+    this.writer = Promise.resolve();
   }
 
   async open() {
@@ -87,7 +94,12 @@ export class TowerArchive {
         this.takes = project.takes;
         this.saved = project.saved;
         this.mixes = project.mixes;
+        this.history = project.history || [];
+        this.recent = project.recent || [];
+        this.round = project.round || 0;
+        this.revision = project.revision || 0;
       }
+      this.activity = JSON.parse(localStorage.getItem('sonic.listens.'+this.owner) || '{}');
     } catch (error) {
       this.db = null;
       console.warn('Unable to open recordings', error);
@@ -97,7 +109,7 @@ export class TowerArchive {
   restore(play) {
     restoreBoard(play.layout, this.saved);
     for (const b of play.blocks) {
-      const layers = this.mixes?.[b.id] ?? this.saved?.blocks[b.id]?.layers;
+      const layers = this.mixes ? this.mixes[b.id] : this.saved?.blocks[b.id]?.layers;
       if (layers) play.setLayers(b, layers);
     }
   }
@@ -120,26 +132,80 @@ export class TowerArchive {
     return buffer;
   }
 
-  async write(play, palace = false) {
-    if (!this.db || !this.owner || this.owner !== currentListener()?.salt) throw Error('No local profile');
+  heard(block, edited = false) {
+    const old = this.activity[block.id];
+    const now = Date.now();
+    if (!edited && now-(old?.last || 0)<2000) return;
+    this.activity[block.id] = { last: now, plays: edited ? 0 : (old?.plays || 0)+1 };
+    if (!this.owner) return;
+    try { localStorage.setItem('sonic.listens.'+this.owner,JSON.stringify(this.activity)); }
+    catch { /* Listening history is optional. */ }
+  }
+
+  write(play, palace = false, change = {}) {
+    const task = this.writer.then(()=>this.commit(play,palace,change));
+    this.writer = task.catch(()=>{});
+    return task;
+  }
+
+  async commit(play, palace, { block, next, remove, arrival = false }) {
+    if (this.owner && (!this.db || this.owner !== currentListener()?.salt)) throw Error('No local profile');
     const mixes = play.blocks.map(mixOf);
     const saved = palace ? snapshot(play) : this.saved;
     const pending = [...this.pending];
+    let history = this.history;
+    let recent = this.recent;
+    if (block) {
+      history = rotate(history, pastSound(block), remove);
+      mixes[block.id] = mixOf({layers:next});
+      if (arrival) {
+        const key = sourceKey(next[0]);
+        recent = [key, ...recent.filter(k=>k!==key)].slice(0,74);
+      }
+    } else if (remove) {
+      if (history.length<CAPACITY || !history.includes(remove)) throw Error('Archive changed');
+      history = history.filter(item=>item!==remove);
+    }
+    const discarded = unusedTakes(remove,mixes,history,saved);
+    const takes = this.takes.filter(t=>!discarded.includes(t.id));
+    const round = this.round + Number(arrival);
+    const revision = this.revision + 1;
     // IndexedDB serializes writes across both stores. A snapshot never
     // references a clip whose transaction was aborted (e.g. disk full).
-    await new Promise((resolve, reject) => {
+    if (this.owner) await new Promise((resolve, reject) => {
       const tx = this.db.transaction(['projects', 'takes'], 'readwrite');
       tx.oncomplete = resolve;
       tx.onabort = () => reject(tx.error || Error('Save failed'));
-      try {
-        for (const [id, clip] of pending) tx.objectStore('takes').put(clip, [this.owner, id]);
-        tx.objectStore('projects').put({ mixes, takes: this.takes, saved }, this.owner);
-      } catch (error) {
-        tx.abort();
-        reject(error);
-      }
+      const projects = tx.objectStore('projects');
+      const request = projects.get(this.owner);
+      request.onsuccess = () => {
+        try {
+          if ((request.result?.revision || 0)!==this.revision) throw Error('Another tab saved. Reload.');
+          const audio = tx.objectStore('takes');
+          for (const [id, clip] of pending) audio.put(clip, [this.owner, id]);
+          for (const id of discarded) audio.delete([this.owner,id]);
+          projects.put({ mixes, takes, saved, history, recent, round, revision }, this.owner);
+        } catch (error) {
+          reject(error);
+          tx.abort();
+        }
+      };
     });
-    for (const [id] of pending) this.pending.delete(id);
+    if (this.owner) for (const [id] of pending) this.pending.delete(id);
+    for (const id of discarded) {
+      this.pending.delete(id);
+      play.audio.cache.delete(id);
+    }
+    if (discarded.length) this.takes = this.takes.filter(t=>!discarded.includes(t.id));
+    this.revision = revision;
+    this.round = round;
+    this.recent = recent;
+    if (block || remove) this.history = history;
+    if (block) {
+      play.stopVoice(block,true);
+      play.setLayers(block,next);
+      this.heard(block,true);
+    }
     // Active sources own their buffers. Don't pin an extra 15 seconds of
     // decoded audio per layer in a full tower on a phone.
     for (const b of play.blocks) {

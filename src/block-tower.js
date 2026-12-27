@@ -24,6 +24,7 @@ export function tileState() {
     uHit: { value: 0 },
     uLevel: { value: 0 },
     uLayered: { value: 0 },
+    uSplit: { value: 0 },
     uPriorTint: { value: 0 },
     uPrevious: { value: new THREE.Color() },
     uNewest: { value: new THREE.Color() }
@@ -56,7 +57,7 @@ export function applyTileGlaze(material, state, keepColor = false) {
       .replace(
         '#include <common>',
         `#include <common>
-        uniform float uPlay, uHit, uLevel, uLayered, uPriorTint;
+        uniform float uPlay, uHit, uLevel, uLayered, uPriorTint, uSplit;
         uniform vec3 uPrevious, uNewest;
         varying vec2 vFaceUV;
       `
@@ -69,7 +70,7 @@ export function applyTileGlaze(material, state, keepColor = false) {
         vec3 clay = max(vec3(.003), mix(vec3(gray), pigment, 1.09));
         float boundary = ${PREVIOUS};
         vec2 px = max(fwidth(vFaceUV),vec2(.0001));
-        float part = smoothstep(boundary-.57*px.x, boundary+.57*px.x, vFaceUV.x);
+        float part = mix(1.,smoothstep(boundary-.57*px.x, boundary+.57*px.x, vFaceUV.x),uSplit);
         vec3 dye = mix(uPrevious, uNewest, part);
 
         // Translucent glaze, mixed in perceptual space. Keep the original
@@ -86,7 +87,7 @@ export function applyTileGlaze(material, state, keepColor = false) {
         // original and incoming sounds have very similar colors.
         float rail = 1.-smoothstep(.36,1.02,abs(vFaceUV.y-.087)/px.y);
         float seam = 1.-smoothstep(.25, .84,abs(vFaceUV.x-boundary)/px.x);
-        float mark = uLayered*max(rail,.69*seam);
+        float mark = uLayered*max(rail,.69*seam*uSplit);
         vec2 joint = abs(vFaceUV-vec2(boundary, .135))/px;
         float diamond = joint.x + joint.y;
       `
@@ -104,7 +105,7 @@ export function applyTileGlaze(material, state, keepColor = false) {
         vec3 enamel = dye*(.67 + .25*uPlay + .24*uLevel) + vec3(.025);
         outgoingLight = mix(outgoingLight,enamel,mark);
         vec3 inset = mix(uNewest + vec3(.09), vec3(.009), smoothstep(1.1,1.9,diamond));
-        outgoingLight = mix(outgoingLight,inset,uLayered*(1.-smoothstep(2.25,3.17,diamond)));
+        outgoingLight = mix(outgoingLight,inset,uLayered*uSplit*(1.-smoothstep(2.25,3.17,diamond)));
         #include <opaque_fragment>
       `
       );
