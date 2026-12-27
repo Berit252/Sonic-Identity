@@ -4,12 +4,14 @@ import { SoundStack } from './sound-stack.js';
 import { Opening } from './opening.js';
 import { matchFrame } from './framing.js';
 import { bindPalace } from './palace-ui.js';
+import { showEnchantment } from './enchantment.js';
 
 function startGame(stage) {
   // Bind the game only once the chosen model is in the tower. This also
   // includes all of its glTF primitives in the regular picking pass.
   const play = (stage.play = new SoundStack(stage));
   stage.archive.restore(play);
+  for (const block of play.blocks) showEnchantment(block);
   play.controls = new ListeningDesk(play);
   bindPalace(play);
   document.body.classList.add('is-playing');

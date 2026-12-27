@@ -7,6 +7,7 @@ import {
   mulberry32
 } from './block-textures.js';
 import { PREVIOUS } from './layers.js';
+import { tileDesign } from './tile-patterns.js';
 import { RECORDINGS } from './recordings.js';
 import { ROW_STEP, LANE_WIDTH } from './stack-rules.js';
 
@@ -21,6 +22,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 export function tileState() {
   return {
     uPlay: { value: 0 },
+    uEnchant: { value: 0 },
+    uMatch: { value: new THREE.Color(0) },
     uAssembly: { value: 0 },
     uHit: { value: 0 },
     uLevel: { value: 0 },
@@ -59,7 +62,8 @@ export function applyTileGlaze(material, state, keepColor = false) {
         '#include <common>',
         `#include <common>
         uniform float uPlay, uHit, uLevel, uLayered, uPriorTint, uSplit, uAssembly;
-        uniform vec3 uPrevious, uNewest;
+        uniform float uEnchant;
+        uniform vec3 uPrevious, uNewest, uMatch;
         varying vec2 vFaceUV;
       `
       )
@@ -78,11 +82,12 @@ export function applyTileGlaze(material, state, keepColor = false) {
         // clay, black linework and shading, even after many replacements.
         float porcelain = smoothstep(.18,.74,gray);
         float glaze = (.14+.23*porcelain) * smoothstep(.002,.064,gray);
-        glaze *= mix(uPriorTint,1.,part) * uLayered;
+        float enchanted = step(.0001,uEnchant);
+        glaze *= mix(uPriorTint,1.,part) * uLayered * (1.-enchanted);
         vec3 tint = sqrt(dye)*(.17+.83*sqrt(gray));
         vec3 glazed = mix(sqrt(clay), tint, glaze);
         clay = glazed*glazed;
-        diffuseColor.rgb = ${keepColor ? 'clay' : 'mix(vec3(gray), clay, max(uPlay,.38*uLayered))'};
+        diffuseColor.rgb = ${keepColor ? 'clay' : 'mix(vec3(gray), clay, max(enchanted,max(uPlay,.38*uLayered)))'};
 
         // A narrow enamel inlay makes the edit legible even when the
         // original and incoming sounds have very similar colors.
@@ -113,6 +118,12 @@ export function applyTileGlaze(material, state, keepColor = false) {
         float depth = smoothstep(38.,46.,vViewPosition.z);
         vec3 relief = vec3(.31,.35,.43) + max(incidence,0.)*vec3(1.29,1.21,1.09);
         outgoingLight *= mix(vec3(1.),relief*(1.21-.37*depth),uAssembly);
+        // Light up the edges of every matching block while its cube is held.
+        vec2 tileEdge = min(vFaceUV,1.-vFaceUV) / px;
+        outgoingLight += uMatch * (1.-smoothstep(.7,2.7,min(tileEdge.x,tileEdge.y)));
+        // A single glint crosses the newly fired pattern, then leaves it in color.
+        float glint = abs(vFaceUV.x + .16*vFaceUV.y - mix(-.25,1.41,uEnchant));
+        outgoingLight += (.45 + .55*uNewest) * (1.-smoothstep(.0,.19,glint));
         #include <opaque_fragment>
       `
       );
@@ -179,24 +190,30 @@ function remapBoxUvs(geometry, length, height, width, layout) {
   uv.needsUpdate = true;
 }
 
-function tileMesh(id, seed, state, length, height, width, layout = HORIZONTAL_ATLAS, palette) {
-  const atlas = createBlockAtlas({ id, seed, layout, palette });
+function tileMesh(id, seed, state, length, height, width, layout = HORIZONTAL_ATLAS, design) {
+  const atlas = createBlockAtlas({ id, seed, layout, design });
   const geometry = new THREE.BoxGeometry(length, height, width);
   remapBoxUvs(geometry, length, height, width, layout);
   const material = makeMaterial(atlas, state);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.design = atlas.design;
+  mesh.userData.layout = layout.id;
   mesh.userData.id = id;
   return mesh;
 }
 
-export function listeningTile({ tile, color }) {
-  const state = tileState();
-  state.uPlay.value = 1;
+export function cubeDesign({ file, tile, color }) {
   const dark = '#' + new THREE.Color(color).multiplyScalar(0.2).getHexString();
   const palette = [color, '#171622', '#fff2cf', dark, '#eddaa4'];
-  const mesh = tileMesh(tile, TOWER_SEED + tile, state, 1, 0.67, 1, CUBE_ATLAS, palette);
+  return { ...tileDesign(tile), palette, cube: file, seed: TOWER_SEED + tile };
+}
+
+export function listeningTile(preset) {
+  const state = tileState();
+  state.uPlay.value = 1;
+  const design = cubeDesign(preset);
+  const mesh = tileMesh(preset.tile, design.seed, state, 1, 0.67, 1, CUBE_ATLAS, design);
   mesh.castShadow = mesh.receiveShadow = false;
   return { mesh, state };
 }

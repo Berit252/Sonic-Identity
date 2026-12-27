@@ -50,6 +50,7 @@ export class TowerArchive {
     this.takes = [];
     this.pending = new Map();
     this.history = [];
+    this.enchantments = [];
     this.recent = [];
     this.activity = {};
     this.revision = 0;
@@ -67,6 +68,7 @@ export class TowerArchive {
         this.saved = project.saved;
         this.carrier = project.carrier;
         this.mixes = project.mixes;
+        this.enchantments = project.enchantments ?? [];
         this.history = project.history || [];
         this.recent = project.recent || [];
         this.round = project.round || 0;
@@ -79,20 +81,23 @@ export class TowerArchive {
     }
   }
 
-  // The title screen only needs the 54 source assignments. The game will
-  // read the same assignments when its geometry is ready after the film.
   layersFor(id) {
     return this.mixes ? this.mixes[id] : (this.carrier ?? this.saved)?.blocks[id]?.layers;
   }
 
+  // The opening sound swap must carry the artwork through without counting
+  // as a cube application, even before there is a 3D tower.
   openingBlocks() {
-    return RECORDINGS.map((recording,id)=>({id,recording,layers:this.layersFor(id)}));
+    return RECORDINGS.map((recording,id)=>({
+      id, recording, layers:this.layersFor(id), enchantment:this.enchantments[id]
+    }));
   }
 
   restore(play) {
     const board=this.carrier ?? this.saved;
     play.layout.restore(board);
     for (const b of play.blocks) {
+      b.enchantment = this.enchantments[b.id];
       const layers = this.layersFor(b.id);
       if (layers) play.setLayers(b, layers);
     }
@@ -135,6 +140,7 @@ export class TowerArchive {
   async commit(play, palace, { block, next, remove, arrival = false, assemble = false }) {
     if (this.owner && (!this.db || this.owner !== currentListener()?.salt)) throw Error('No local profile');
     const mixes = play.blocks.map(mixOf);
+    const enchantments = play.blocks.map(b => b.enchantment ?? null);
     const saved = palace ? snapshot(play) : this.saved;
     const carrier = assemble ? snapshot(play) : this.carrier;
     const pending = [...this.pending];
@@ -169,7 +175,7 @@ export class TowerArchive {
           const audio = tx.objectStore('takes');
           for (const [id, clip] of pending) audio.put(clip, [this.owner, id]);
           for (const id of discarded) audio.delete([this.owner,id]);
-          projects.put({ mixes, takes, saved, carrier, history, recent, round, revision }, this.owner);
+          projects.put({ mixes, enchantments, takes, saved, carrier, history, recent, round, revision }, this.owner);
         } catch (error) {
           reject(error);
           tx.abort();
@@ -202,6 +208,7 @@ export class TowerArchive {
     }
     this.saved = saved;
     this.mixes = mixes;
+    this.enchantments = enchantments;
     this.carrier = carrier;
     return assemble ? carrier : saved;
   }

@@ -5,6 +5,7 @@ import { MAX_AUDIO_SECONDS } from './audio-analysis.js';
 import { soundY } from './mobile-layout.js';
 import { playbackAt } from './field-audio.js';
 import { CAPACITY, displacedVoice } from './rotation.js';
+import { enchant, matches, showEnchantment } from './enchantment.js';
 
 const element = (id) => document.getElementById(id);
 const number = (b) => String(b.id + 1).padStart(2, '0');
@@ -125,7 +126,10 @@ export class ListeningDesk {
     const { drag, target, focus, hover, stage } = this.play;
     let text = focus ? '' : 'Tap a block';
     if (this.busy) text = this.busy.started ? 'Tap to stop' : this.busy.message;
-    else if (this.tiles.drag?.moved || drag?.mix) text = hover ? 'Mix · ' + number(hover) : 'Drop to mix';
+    else if (this.tiles.drag?.moved || drag?.mix) {
+      const file = (this.tiles.drag?.tile ?? this.current)?.preset.file;
+      text = hover ? (matches(hover, file) ? 'Transform' : 'Mix · ' + number(hover)) : 'Drop to mix';
+    }
     else if (drag?.pulled) {
       if (target?.block) text = 'Swap · ' + number(target.block);
       else if (target?.slot) text = target.top ? 'Stack on top' : 'Return to slot';
@@ -134,7 +138,7 @@ export class ListeningDesk {
         text = effect.mode === 'repeat' ? 'Loop · ' + Math.round(1000 * effect.seconds) + ' ms'
           : effect.mode === 'reverse' ? 'Reverse' : 'Keep playing';
       }
-    } else if (this.current) text = this.current.preset.label + ' · Tap to mix';
+    } else if (this.current) text = this.hasMatch ? 'Tap lit block' : this.current.preset.label + ' · Tap to mix';
     else if (this.message) text = this.message;
     if (this.cue.textContent !== text) this.cue.textContent = text;
   }
@@ -168,6 +172,7 @@ export class ListeningDesk {
     this.clearPreview();
     if (same) return;
     this.current = tile;
+    this.hasMatch = this.play.blocks.some(b => matches(b, tile.preset.file));
     tile.start = this.audio.ctx.currentTime;
     this.audio.audition(tile.take.local, () => this.refresh());
     this.refresh();
@@ -179,8 +184,11 @@ export class ListeningDesk {
     this.audio.unlock();
     this.clearPreview();
     this.play.install(block, take);
-    this.play.stage.archive.write(this.play).catch(() => this.notice('Mix not saved'));
-    this.refresh();
+    const result = enchant(block, take.file);
+    if (result === 'transformed') showEnchantment(block, !this.play.reduced);
+    const messages = { first: 'Enchant · 1/2', transformed: 'Transformed', matched: 'Tile matched' };
+    this.notice(messages[result] ?? '');
+    this.play.stage.archive.write(this.play).catch(() => this.notice('Changes not saved'));
   }
 
   makeRoom(block, checkOnly=false) {

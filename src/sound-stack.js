@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { nextLayers } from './layers.js';
+import { matches } from './enchantment.js';
 import { FieldAudio } from './field-audio.js';
 import { limitY, soundY } from './mobile-layout.js';
 import { PlacementGuides, topAt } from './placement-guides.js';
@@ -388,6 +389,8 @@ export class SoundStack {
     toward.setFromMatrixColumn(camera.matrixWorld, 2);
     const now = this.audio.ctx?.currentTime || 0;
     const k = 1 - Math.exp(-dt * 15);
+    const tiles = this.controls?.tiles;
+    const cube = (tiles?.drag?.moved ? tiles.drag.tile : this.controls?.current)?.preset;
     for (const b of this.blocks) {
       const held = d?.b === b;
       const over = this.target?.block === b || ((!d || d.mix) && this.hover === b);
@@ -400,6 +403,12 @@ export class SoundStack {
       }
       const audible = this.audio.voices.get(b)?.tracks != null;
       const state = b.state;
+      if (b.enchantment) {
+        if (cube && matches(b, cube.file)) state.uMatch.value.set(cube.color).multiplyScalar(1.6);
+        else state.uMatch.value.setScalar(0);
+        if (state.uEnchant.value > 0 && state.uEnchant.value < 1)
+          state.uEnchant.value = Math.min(1, state.uEnchant.value + dt * 1.4);
+      }
       if (b.layers) {
         const fade = this.reduced ? 1 : 1 - Math.exp(-dt * 6);
         state.uLayered.value += (1 - state.uLayered.value) * fade;

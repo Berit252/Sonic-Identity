@@ -34,7 +34,7 @@ When full, **Later** keeps all backups and opens the tower. Return via the profi
 
 ## Save and assemble
 
-For signed-in players, successful takes, current mixes and the sound archive are saved automatically in this browser. In the tower, open the profile and **My recordings** to audition earlier takes. Select a block before opening the profile to use **Mix** to add a take. If storage fails, the page reports the error. Keep the page open and retry saving before signing out.
+For signed-in players, recordings, current mixes, enchantment progress, transformed patterns and the sound archive save automatically in this browser. Use **Save** to keep the tower layout and assemble a carrier. In the tower, open the profile and **My recordings** to audition earlier takes. Select a block before opening the profile to use **Mix** to add a take. If storage fails, the page reports the error. Keep the page open and retry saving before signing out.
 
 Tap **Save** and then **Confirm**. The 54 blocks roll, rise and interlock on the same canvas. Their centres keep the current bottom-to-top order, with ties resolved by slot within a course. A loose block keeps its reserved slot. If its original course has disappeared, it joins the top. The tower retains the exact positions, colors, designs, recordings and mixes from the save.
 
@@ -69,7 +69,13 @@ The game opens with “Which sounds belong to you?” The round three-line butto
 1. Six floating tiles carry sounds from a collection of twenty. In portrait they sit in a row above the mic. Tap one to preview, then tap a tower block to mix it in. Tap the same tile again to cancel. You can also drag it directly onto the tower. **Shuffle** changes all six choices. Each cycle includes all twenty once. Changing the choices leaves the tower and its mixes intact.
 2. To add a live sound, tap a tower block, tap the microphone, allow access and tap the stop square to add the take. The input closes automatically after 15 seconds. The cross or Escape cancels the take. Playback is muted during capture. The app has no recording server or cloud storage.
 3. Each block and each visit replacement begins with a single source at unity gain. Mixing a tile or recording into a block retains the most recent previous track at 20% gain and the new track at 80%. Both start together and loop independently. A third sound moves the oldest track out of the active mix. The split describes linear amplitude gain before the shared spatial processing and master limiter. Perceived loudness also depends on the material.
-4. A translucent glaze preserves the original tile pattern. A small diamond and a fine inlay mark the 20/80 split on each edited face. The smaller portion follows the previous sound. Repeated colors alternate between two shades of the same hue. Muting and resetting keep the mix. Guest sessions last until reload.
+4. The first mix adds a translucent glaze. A small diamond and a fine inlay mark the 20/80 split on each edited face. The smaller portion follows the previous sound. Repeated colors alternate between two shades of the same hue. Muting and resetting keep the mix. Guest sessions last until reload.
+
+## Enchant a block
+
+Each of the twenty floating sound tiles has a matching long block design. Mix one tile into a block once to see **Enchant · 1/2**. Select that tile again to light up every block with a first hit. Tap a lit block or drag the tile onto it. The block takes on the tile’s stencil and colors, which stay visible even when silent.
+
+Progress follows the block when it moves. Each tile counts separately, so you can use other sounds between hits. Previews, microphone takes and archive or opening sound swaps leave progress unchanged. Use a different tile twice to replace an existing pattern. The tower stays at 54 blocks. The saved carrier keeps its own snapshot until you save it again.
 
 ## Replacing the twenty demo sounds
 

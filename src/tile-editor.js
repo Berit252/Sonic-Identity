@@ -84,13 +84,18 @@ function editTexture(map, design) {
     map.dispose();
     map = texture;
   }
-  const key = design.palette.join('');
+  const key = [design.family, design.version, ...design.palette].join('/');
   if (map.userData.palette !== key) {
     drawAtlas(map.image, design);
     map.userData.palette = key;
     map.needsUpdate = true;
   }
   return map;
+}
+
+export function paintEdition(surface, design) {
+  surface.map = editTexture(surface.map, design);
+  surface.emissiveMap = surface.map;
 }
 
 export function paint(surface, design, colors) {
