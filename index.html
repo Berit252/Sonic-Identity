@@ -169,7 +169,7 @@
             <div><dt>Empty a layer</dt><dd>Rows rise</dd></div>
             <div><dt>Save</dt><dd>Assemble a sound carrier</dd></div>
             <div><dt>New sound</dt><dd>One replacement per visit</dd></div>
-            <div><dt>Archive</dt><dd>Replay or swap back up to 12 sounds</dd></div>
+            <div><dt>Archive</dt><dd>100 sounds, including cubes</dd></div>
             <div class="keyboard-help"><dt>Press Esc</dt><dd>Close / cancel / reset</dd></div>
             <div class="touch-help"><dt>Reset</dt><dd>Restore tower, keep mixes</dd></div>
           </dl>
@@ -262,7 +262,7 @@
         </section>
       </div>
       <dialog id="arrival" open class="sound-sheet landing" aria-labelledby="visit-title">
-        <header><span id="visit-no">Visit 01</span><button id="visit-archive" type="button">Archive 0 / 12</button></header>
+        <header><span id="visit-no">Visit 01</span><button id="visit-archive" type="button">Archive</button></header>
         <h2 id="visit-title">New sound</h2>
         <div id="visit-pick">
           <div class="sound-row">
@@ -291,6 +291,10 @@
       </dialog>
       <dialog id="backups" class="sound-sheet" aria-labelledby="backups-title">
         <header><h2 id="backups-title">Sound archive</h2><button type="button" id="backups-close" aria-label="Close archive">×</button></header>
+        <div class="archive-tabs">
+          <button id="archive-cubes" type="button" aria-pressed="true">Cubes</button>
+          <button id="archive-history" type="button" aria-pressed="false">History</button>
+        </div>
         <p id="backup-info" role="status"></p>
         <div id="backup-list"></div>
       </dialog>

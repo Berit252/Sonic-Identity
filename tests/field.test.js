@@ -20,8 +20,7 @@ test('54 real MP3s, one source entry and a distinct audio payload per tile', () 
     assert.ok(clip.length > 80000, name);
     const lines = credits.split('\n').filter((l) => l.includes('| ' + name + '.mp3 |'));
     assert.equal(lines.length, 1);
-    assert.match(lines[0], /https:\/\/freesound\.org\/people\//);
-    assert.match(lines[0], /CC0 1\.0|CC BY 4\.0/);
+    assert.match(lines[0], /\.wav \| Project creator \|/);
     hashes.add(createHash('sha256').update(clip.subarray(4096)).digest('hex'));
   }
   assert.equal(hashes.size, 54);

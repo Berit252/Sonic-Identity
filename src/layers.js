@@ -5,26 +5,31 @@ export const ORIGINAL_COLOR = '#b99bff';
 export const VOICE_COLOR = '#ff83bb';
 
 export const PRESETS = [
-  { file: '01.mp3', label: 'Birdsong', color: '#83dfac', tile: 28 },
-  { file: '02.mp3', label: 'Bus ride', color: '#ff805f', tile: 37 },
-  { file: '03.mp3', label: 'Island rain', color: '#6dbaff', tile: 33 },
-  { file: '04.mp3', label: 'Cricket market', color: '#ffcb53', tile: 38 },
-  { file: '05.mp3', label: 'Metro announcement', color: '#c29afa', tile: 42 },
-  { file: '06.mp3', label: 'Mahjong parlor', color: '#f887ad', tile: 5 },
-  { file: '07.mp3', label: 'Restaurant', color: '#ff9a55', tile: 18 },
-  { file: '08.mp3', label: 'Nanjing Road bell', color: '#70d3d0', tile: 26 },
-  { file: '09.mp3', label: 'Gardeners', color: '#c7d677', tile: 0 },
-  { file: '10.mp3', label: 'Taxi meter', color: '#d09ce3', tile: 23 },
-  { file: '11.mp3', label: 'Roller coaster', color: '#f68a7a', tile: 14 },
-  { file: '12.mp3', label: 'Water at home', color: '#77c9f3', tile: 10 },
-  { file: '13.mp3', label: 'Rain in the park', color: '#80c993', tile: 48 },
-  { file: '14.mp3', label: 'Market street', color: '#f1ab77', tile: 24 },
-  { file: '15.mp3', label: 'Huinan crossing', color: '#ef9dcf', tile: 40 },
-  { file: '16.mp3', label: 'Shopping arcade', color: '#a5a6fb', tile: 6 },
-  { file: '17.mp3', label: 'Passing race car', color: '#ffc772', tile: 1 },
-  { file: '18.mp3', label: 'Walk to the square', color: '#90dcbc', tile: 36 },
-  { file: '19.mp3', label: 'Passing traffic', color: '#9bcbf2', tile: 32 },
-  { file: '20.mp3', label: 'Pedestrian laughter', color: '#e4ce72', tile: 44 }
+  { file: 'cube-window-birds.mp3', label: 'Window birds', color: '#83dfac', tile: 28, original: true },
+  { file: 'cube-handrail.mp3', label: 'Handrail', color: '#ff805f', tile: 37, original: true },
+  { file: 'cube-island-rain.mp3', label: 'Island rain', color: '#6dbaff', tile: 33 },
+  { file: 'cube-mall-rush.mp3', label: 'Mall rush', color: '#ffcb53', tile: 38, original: true },
+  { file: 'cube-footfall.mp3', label: 'Footfall', color: '#c29afa', tile: 42, original: true },
+  { file: 'cube-cars-passing.mp3', label: 'Cars passing', color: '#f887ad', tile: 5, original: true },
+  { file: 'cube-gallery-floor.mp3', label: 'Gallery floor', color: '#ff9a55', tile: 18, original: true },
+  { file: 'cube-birdsong.mp3', label: 'Birdsong', color: '#70d3d0', tile: 26 },
+  { file: 'cube-forest-steps.mp3', label: 'Forest steps', color: '#c7d677', tile: 0 },
+  { file: 'cube-raindrops.mp3', label: 'Raindrops', color: '#d09ce3', tile: 23 },
+  { file: 'cube-crickets.mp3', label: 'Crickets', color: '#f68a7a', tile: 14 },
+  { file: 'cube-water-at-home.mp3', label: 'Water at home', color: '#77c9f3', tile: 10 },
+  { file: 'cube-park-rain.mp3', label: 'Park rain', color: '#80c993', tile: 48 },
+  { file: 'cube-garden-calls.mp3', label: 'Garden calls', color: '#f1ab77', tile: 24 },
+  { file: 'cube-crossing.mp3', label: 'Crossing', color: '#ef9dcf', tile: 40 },
+  { file: 'cube-island-shower.mp3', label: 'Island shower', color: '#a5a6fb', tile: 6 },
+  { file: 'cube-race-car.mp3', label: 'Race car', color: '#ffc772', tile: 1 },
+  { file: 'cube-road-bells.mp3', label: 'Road bells', color: '#90dcbc', tile: 36 },
+  { file: 'cube-passing-traffic.mp3', label: 'Passing traffic', color: '#9bcbf2', tile: 32 },
+  { file: 'cube-fast-lane.mp3', label: 'Fast lane', color: '#e4ce72', tile: 44 },
+  { file: 'cube-rain-and-birds.mp3', label: 'Rain and birds', color: '#ade1cb', tile: 9 },
+  { file: 'cube-wet-leaves.mp3', label: 'Wet leaves', color: '#eb947e', tile: 11 },
+  { file: 'cube-square-traffic.mp3', label: 'Square traffic', color: '#abd4eb', tile: 13 },
+  { file: 'cube-wet-pavement.mp3', label: 'Wet pavement', color: '#f4bc82', tile: 15 },
+  { file: 'cube-ride-gears.mp3', label: 'Ride gears', color: '#d399cf', tile: 17 }
 ];
 
 export const VISIBLE_TILES = 6;
@@ -42,14 +47,18 @@ function shuffled(values, random) {
 // spans two turns, also defer its earlier sounds on the next refresh.
 export function presetDeck(random = Math.random) {
   const count = VISIBLE_TILES;
-  let pending = [...PRESETS.slice(0, count), ...shuffled(PRESETS.slice(count), random)];
+  let pending = shuffled(PRESETS, random);
   let previous = [];
-  return () => {
+  return (visible = previous) => {
     const page = [];
     while (page.length < count) {
       if (!pending.length) pending = shuffled(PRESETS, random);
-      const next = pending.findIndex((p) => !previous.includes(p) && !page.includes(p));
-      if (next === -1) throw new RangeError('Two distinct groups of presets are required.');
+      let next = pending.findIndex((p) => !visible.includes(p) && !page.includes(p));
+      // A cube brought in manually may be the final sound in this cycle.
+      if (next === -1) {
+        pending = shuffled(PRESETS, random);
+        next = pending.findIndex((p) => !visible.includes(p) && !page.includes(p));
+      }
       page.push(...pending.splice(next, 1));
     }
     previous = page;

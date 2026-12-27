@@ -47,10 +47,11 @@ test('the original pigment survives the first mix and repeated takes stay in the
   }
 });
 
-test('all twenty floating sounds have unique audio, patterns, colors and credits', () => {
+test('all archived cubes have unique audio, patterns, colors and credits', () => {
   const base = new URL('../public/presets/', import.meta.url);
   const credits = readFileSync(new URL('CREDITS.md', base), 'utf8');
-  assert.equal(PRESETS.length, 20);
+  assert.equal(PRESETS.length, 25);
+  assert.equal(PRESETS.filter(p=>p.original).length, 6);
   for (const key of ['file', 'tile', 'color', 'label']) {
     assert.equal(new Set(PRESETS.map((p) => p[key])).size, PRESETS.length);
   }

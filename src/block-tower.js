@@ -87,7 +87,7 @@ export function applyTileGlaze(material, state, keepColor = false) {
         vec3 tint = sqrt(dye)*(.17+.83*sqrt(gray));
         vec3 glazed = mix(sqrt(clay), tint, glaze);
         clay = glazed*glazed;
-        diffuseColor.rgb = ${keepColor ? 'clay' : 'mix(vec3(gray), clay, max(enchanted,max(uPlay,.38*uLayered)))'};
+        diffuseColor.rgb = ${keepColor ? 'clay' : 'mix(vec3(gray), clay, max(enchanted,max(uPlay,.19+.22*uLayered)))'};
 
         // A narrow enamel inlay makes the edit legible even when the
         // original and incoming sounds have very similar colors.
@@ -190,7 +190,20 @@ function remapBoxUvs(geometry, length, height, width, layout) {
   uv.needsUpdate = true;
 }
 
-function tileMesh(id, seed, state, length, height, width, layout = HORIZONTAL_ATLAS, design) {
+// Retain the original ceramic families. Give each field recording a small,
+// stable hue and lightness variation, including the pieces on the roof.
+export function fieldDesign(id) {
+  const design = tileDesign(id);
+  const hue = (id * .61803398875 % 1 - .5) * .105;
+  const light = (id * .41421356237 % 1 - .5) * .15;
+  for (const i of [2,3,4]) {
+    const pigment = new THREE.Color(design.palette[i]).offsetHSL(hue,0,light,THREE.SRGBColorSpace);
+    design.palette[i] = '#' + pigment.getHexString();
+  }
+  return design;
+}
+
+function tileMesh(id, seed, state, length, height, width, layout = HORIZONTAL_ATLAS, design = fieldDesign(id)) {
   const atlas = createBlockAtlas({ id, seed, layout, design });
   const geometry = new THREE.BoxGeometry(length, height, width);
   remapBoxUvs(geometry, length, height, width, layout);

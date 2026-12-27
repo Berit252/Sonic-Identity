@@ -26,8 +26,8 @@ test('each cube gives its own colored stencil to a matching long block', () => {
     patterns.add([design.family,design.version].join('/'));
     palettes.add(design.palette.join('/'));
   }
-  assert.equal(patterns.size, 20);
-  assert.equal(palettes.size, 20);
+  assert.equal(patterns.size, PRESETS.length);
+  assert.equal(palettes.size, PRESETS.length);
 });
 
 test('a hit belongs to a cube and a block, even after swapping their slots', () => {
@@ -49,7 +49,7 @@ test('a hit belongs to a cube and a block, even after swapping their slots', () 
 
 test('a blocked mix, a preview, and a recorded voice do not apply a cube', () => {
   const archive = new TowerArchive();
-  archive.history = Array.from({length:CAPACITY},()=>({layers:[]}));
+  archive.history = Array.from({length:CAPACITY-PRESETS.length},()=>({layers:[b]}));
   const block = {id:0,layers:[{takeId:'mic'},a]};
   const play = {blocks:[block], stage:{archive}, visit:{openArchive(){}}, install(){assert.fail('full archive')}};
   const desk = Object.assign(Object.create(ListeningDesk.prototype),{

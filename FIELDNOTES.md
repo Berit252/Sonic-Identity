@@ -26,7 +26,7 @@ The 18 families each have three drawn versions. Three repeats cover each upper f
 
 [GeoSound](https://experiments.withgoogle.com/geosound) uses contact between shapes and pegs to generate sound. [Blob Opera](https://artsandculture.google.com/story/3-ways-to-play-with-blob-opera/kgWhSAKNwMUW4A) connects a drag gesture to an audible change. [Incredibox](https://www.incredibox.com/) lets a player build a mix by assigning sounds to figures. Here a collision trades positions and briefly makes two unpitched recordings interrupt one another. Moving upward shortens a captured piece of a voice or noise. Moving downward reverses time.
 
-[The recording log](public/field/CREDITS.md) lists every excerpt. In particular, compare [the cricket market](https://freesound.org/people/RTB45/sounds/190526/), [the Huinan bus](https://freesound.org/people/rasfrecci_w_donna/sounds/347015/), [Guzhong Park](https://freesound.org/people/rasfrecci_w_donna/sounds/347012/) and [rain on Chongming](https://freesound.org/people/taurindb/sounds/136050/). Author-supplied locations are retained. Crickets and cicadas are different sources. No substitute recordings for summer cicadas, a cat fight or an argument have been labelled as such.
+[The tower log](public/field/CREDITS.md) pairs each of the 54 blocks with its own excerpt from the creator’s recordings. The [archive log](public/presets/CREDITS.md) covers the other six original excerpts and the retained field recordings, including the cricket market, Guzhong Park and rain on Chongming.
 
 ## Pointer and camera
 
@@ -36,7 +36,7 @@ The 18 families each have three drawn versions. Three repeats cover each upper f
 
 [Inside Music](https://experiments.withgoogle.com/inside-music) lets a listener explore individual sounds in space. [Cities and Memory](https://citiesandmemory.com/) pairs a field recording with a creative interpretation of it. Here the listener decides which sound stays in the foreground. Six floating tiles turn at different speeds around the tower. They slow down on approach and show a waveform drawn from the recording. The tiles use the same cement stencils as the tower. A thin strip carries each sound's color onto the existing pattern of the chosen block.
 
-The [twenty demonstration cuts](public/presets/CREDITS.md) use different time ranges from the tower. Try a bus ride over birdsong, then add a voice. Listen to the bus recede and look for the narrow strip of its color on the tile. For a listening session, ask participants which sound they would keep and what place or time of day it brings to mind. The page itself does not collect their responses.
+The [25 cube recordings](public/presets/CREDITS.md) use different time ranges from the tower. Try Handrail over Window birds, then add a voice. Listen to the bus recede and look for the narrow strip of its color on the tile. For a listening session, ask participants which sound they would keep and what place or time of day it brings to mind. The page itself does not collect their responses.
 
 ## A field exercise
 

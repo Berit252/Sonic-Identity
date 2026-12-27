@@ -78,11 +78,11 @@ export class ListeningTiles {
     document.fonts.ready.then(() => this.measure());
   }
 
-  deal() {
+  deal(selection = null) {
     const group = this.play.stage.tower.group;
     const first = !this.items;
     for (const item of this.items ?? []) group.remove(item.mesh);
-    this.items = this.draw().map((preset) => {
+    this.items = (selection ?? this.draw(this.items?.map(item=>item.preset))).map((preset) => {
       // Reuse the original mesh, waveform and decoded take on later appearances.
       if (!this.cache.has(preset)) this.cache.set(preset, this.add(preset));
       const tile = this.cache.get(preset);
@@ -132,11 +132,11 @@ export class ListeningTiles {
       focus: 0
     };
     button.disabled = true;
-    this.play.audio
-      .preset(preset)
-      .then((take) => {
-        tile.take = take;
-        tile.heights = envelope(take.local);
+    tile.ready = this.play.audio
+      .load(preset)
+      .then((local) => {
+        tile.take = { ...preset, local };
+        tile.heights = envelope(local);
         drawWave(tile, 0);
         button.disabled = !!this.desk.busy;
       })
@@ -185,6 +185,21 @@ export class ListeningTiles {
       button.addEventListener(type, (e) => {
         if (this.drag?.id === e.pointerId) this.cancel();
       });
+    }
+    return tile;
+  }
+
+  // A library selection stays available for the second enchantment.
+  async bring(preset) {
+    if (!this.cache.has(preset)) this.cache.set(preset, this.add(preset));
+    const tile = this.cache.get(preset);
+    await tile.ready;
+    if (!tile.take) {
+      this.cache.delete(preset);
+      throw Error('Sound unavailable');
+    }
+    if (!this.items.includes(tile)) {
+      this.deal([preset, ...this.items.slice(0,-1).map(item=>item.preset)]);
     }
     return tile;
   }

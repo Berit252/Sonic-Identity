@@ -1,8 +1,8 @@
 import { TowerArchive } from './archive.js';
 import { FieldAudio } from './field-audio.js';
-import { mixGains } from './layers.js';
+import { mixGains, PRESETS } from './layers.js';
 import { PLAYER_SLOT } from './recordings.js';
-import { CAPACITY, candidates, incoming, labelOf, sources, titleOf, unusedTakes, sourceKey } from './rotation.js';
+import { CAPACITY, archiveSize, canStore, candidates, incoming, labelOf, sources, titleOf, unusedTakes, sourceKey } from './rotation.js';
 
 const get = id=>document.getElementById(id);
 const pad = n=>String(n).padStart(2,'0');
@@ -81,6 +81,8 @@ export class Visit {
     get('visit-later').onclick=()=>this.started ? this.sheet.close() : this.begin(true);
     get('visit-add').onclick=()=>this.full ? this.openArchive(true) : this.begin();
     get('backups-close').onclick=()=>this.list.close();
+    get('archive-cubes').onclick=()=>this.showTab('cubes');
+    get('archive-history').onclick=()=>this.showTab('history');
     get('backup-no').onclick=()=>this.confirm.close();
     get('past-sounds').onclick=()=>{get('account').close();this.openArchive(false);};
     get('resume-sound').onclick=()=>{
@@ -138,8 +140,9 @@ export class Visit {
     if(request) this.begin(request.later);
   }
 
-  get count(){return this.archive.history.length+' / '+CAPACITY;}
-  get full(){return this.archive.history.length>=CAPACITY;}
+  get count(){return archiveSize(this.archive.history)+' / '+CAPACITY;}
+  get required(){return this.sheet.open ? this.block?.layers?.length || 1 : 1;}
+  get full(){return archiveSize(this.archive.history)+this.required>CAPACITY;}
   get canDefer(){return this.full || this.failed || (this.archive.owner && !this.archive.db);}
 
   populate() {
@@ -159,7 +162,7 @@ export class Visit {
   refresh(message='') {
     const locked=!!this.busy;
     get('visit-archive').textContent='Archive '+this.count;
-    get('visit-status').textContent=message || (this.full ? 'Archive full. Choose one to clear.' : '');
+    get('visit-status').textContent=message || (this.full ? 'Make room in History.' : '');
     get('visit-later').hidden=!this.started && (!this.canDefer || (locked && !this.full));
     get('visit-add').textContent=this.full ? 'Make room' : 'start to collect';
     for(const el of this.sheet.querySelectorAll('button')) el.disabled=locked;
@@ -176,6 +179,7 @@ export class Visit {
     get('visit-block').textContent='Block '+pad(this.block.id+1);
     get('outgoing-title').textContent=titleOf(sources(this.block));
     if(this.sound && sources(this.block).some(l=>sourceKey(l)===sourceKey(this.sound))) this.chooseSound(1);
+    else if (step) this.refresh();
   }
 
   async chooseSound(step) {
@@ -283,14 +287,82 @@ export class Visit {
   openArchive(cleanup) {
     this.stop();
     this.cleanup=cleanup;
-    this.drawArchive();
+    this.showTab(cleanup ? 'history' : 'cubes');
     this.list.showModal();
+  }
+
+  showTab(tab) {
+    this.stop();
+    this.tab=tab;
+    get('backup-list').scrollTop=0;
+    this.drawArchive();
+  }
+
+  drawCubes() {
+    const tiles=this.play?.controls.tiles;
+    const visible=tiles?.items.map(item=>item.preset) ?? [];
+    const order=[...visible,...PRESETS.filter(p=>!visible.includes(p))];
+    const rows=order.map(preset=>{
+      const row=document.createElement('div');
+      row.className='backup-row cube-row';
+      const listen=button('',()=>this.preview(listen,[preset]));
+      listen.className='listen';
+      const icon=document.createElement('span');
+      icon.className='listen-icon';
+      const tile=document.createElement('canvas');
+      tile.width=tile.height=108;
+      tile.setAttribute('aria-hidden','true');
+      tile.style.background=preset.color;
+      const caption=document.createElement('span');
+      caption.textContent=preset.label;
+      if(visible.includes(preset)) {
+        const sub=document.createElement('small');
+        sub.textContent='Floating';
+        caption.append(sub);
+      }
+      listen.append(icon,tile,caption);
+      row.append(listen);
+      if(tiles && !this.sheet.open) row.append(button('Use',async()=>{
+        this.stop();
+        this.audio.unlock();
+        const id=this.serial;
+        try {
+          const item=await tiles.bring(preset);
+          if(!this.list.open || id!==this.serial) return;
+          this.list.close();
+          this.play.controls.preview(item);
+        } catch {
+          if(id===this.serial) get('backup-info').textContent='Sound unavailable';
+        }
+      }));
+      return row;
+    });
+    get('backup-list').replaceChildren(...rows);
+    // The cover doesn't need tower materials until the archive is opened.
+    Promise.all([import('./block-tower.js'),import('./tile-patterns.js')]).then(([{cubeDesign},{drawRepeat}])=>{
+      rows.forEach((row,i)=>{
+        if(!row.isConnected) return;
+        const ctx=row.querySelector('canvas').getContext('2d');
+        ctx.setTransform(1.08,0,0,1.08,54,54);
+        drawRepeat(ctx,cubeDesign(order[i]));
+      });
+    });
   }
 
   drawArchive(message='') {
     const history=this.archive.history;
+    const cubes=this.tab==='cubes';
+    get('archive-cubes').setAttribute('aria-pressed',String(cubes));
+    get('archive-history').setAttribute('aria-pressed',String(!cubes));
+    get('archive-cubes').textContent='Cubes '+PRESETS.length;
+    get('archive-history').textContent='History '+(archiveSize(history)-PRESETS.length);
+    if(cubes) {
+      get('backup-info').textContent=this.count+' · Includes floating cubes';
+      this.drawCubes();
+      return;
+    }
     get('backup-info').textContent=message || (this.cleanup && this.full ?
-      'Full. Clear one, then try again.' : history.length ? this.count+' · Swap restores the original block.' : 'No sounds here yet.');
+      'Clear one to make room.' : history.length ? this.count+' · Swap restores the block sound.' : 'No swaps yet.');
     const rows=history.map(entry=>{
       const row=document.createElement('div');
       row.className='backup-row';
@@ -306,7 +378,8 @@ export class Visit {
       caption.append(sub);
       listen.append(icon,caption);
       row.append(listen);
-      if(!this.cleanup) row.append(button('Swap',()=>this.ask(entry,false)));
+      const swapFits=canStore(history,sources(this.board.blocks[entry.block]),entry);
+      if(!this.cleanup && swapFits) row.append(button('Swap',()=>this.ask(entry,false)));
       if(this.full) row.append(button('Clear',()=>this.ask(entry,true)));
       return row;
     });
@@ -328,7 +401,7 @@ export class Visit {
       if(this.busy) return;
       this.busy=yes.disabled=get('backup-no').disabled=true;
       try {
-        await this.archive.write(this.board,false,clear?{remove:entry}:{block,next:entry.layers,remove:entry});
+        await this.archive.write(this.board,false,clear?{remove:entry,required:this.required}:{block,next:entry.layers,remove:entry});
         this.confirm.close();
         if(this.sheet.open) {
           this.list.close();

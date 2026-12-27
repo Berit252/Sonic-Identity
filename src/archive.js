@@ -1,6 +1,7 @@
 import { currentListener } from './account.js';
 import { RECORDINGS } from './recordings.js';
-import { CAPACITY, pastSound, rotate, sourceKey, unusedTakes } from './rotation.js';
+import { CAPACITY, archiveSize, pastSound, rotate, sourceKey, unusedTakes } from './rotation.js';
+import { upgradeLibrary } from './library-upgrade.js';
 
 // The archive contains only data. GPU resources and AudioNodes stay in this page.
 function mixOf(block) {
@@ -64,6 +65,7 @@ export class TowerArchive {
       this.db = await openDatabase();
       const project = await read(this.db, 'projects', this.owner);
       if (project) {
+        upgradeLibrary(project);
         this.takes = project.takes;
         this.saved = project.saved;
         this.carrier = project.carrier;
@@ -137,7 +139,7 @@ export class TowerArchive {
     return task;
   }
 
-  async commit(play, palace, { block, next, remove, arrival = false, assemble = false }) {
+  async commit(play, palace, { block, next, remove, arrival = false, assemble = false, required = 1 }) {
     if (this.owner && (!this.db || this.owner !== currentListener()?.salt)) throw Error('No local profile');
     const mixes = play.blocks.map(mixOf);
     const enchantments = play.blocks.map(b => b.enchantment ?? null);
@@ -151,12 +153,13 @@ export class TowerArchive {
       mixes[block.id] = mixOf({layers:next});
       if (arrival) {
         const key = sourceKey(next[0]);
-        recent = [key, ...recent.filter(k=>k!==key)].slice(0,74);
+        recent = [key, ...recent.filter(k=>k!==key)].slice(0,CAPACITY);
       }
     } else if (remove) {
-      if (history.length<CAPACITY || !history.includes(remove)) throw Error('Archive changed');
+      if (!history.includes(remove) || archiveSize(history) + required <= CAPACITY) throw Error('Archive changed');
       history = history.filter(item=>item!==remove);
     }
+    if (archiveSize(history) > CAPACITY) throw Error('Archive full');
     const discarded = unusedTakes(remove,mixes,history,saved,carrier);
     const takes = this.takes.filter(t=>!discarded.includes(t.id));
     const round = this.round + Number(arrival);
@@ -175,7 +178,7 @@ export class TowerArchive {
           const audio = tx.objectStore('takes');
           for (const [id, clip] of pending) audio.put(clip, [this.owner, id]);
           for (const id of discarded) audio.delete([this.owner,id]);
-          projects.put({ mixes, enchantments, takes, saved, carrier, history, recent, round, revision }, this.owner);
+          projects.put({ collection:1, mixes, enchantments, takes, saved, carrier, history, recent, round, revision }, this.owner);
         } catch (error) {
           reject(error);
           tx.abort();

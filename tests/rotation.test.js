@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { TowerArchive } from '../src/archive.js';
 import { RECORDINGS } from '../src/recordings.js';
 import { PRESETS } from '../src/layers.js';
-import { CAPACITY, candidates, incoming, pastSound, rotate, sources,
+import { CAPACITY, archiveSize, candidates, incoming, pastSound, rotate, sources,
   sourceKey, titleOf, unusedTakes, displacedVoice } from '../src/rotation.js';
 
 const voice = { takeId:'voice-1', color:'#ff83bb', label:'Voice' };
@@ -70,10 +70,11 @@ test('longest silence wins, with fewer plays as a tie break and three recent blo
 test('city suggestions prefer sounds absent from both the tower and archive and rotate recent picks',()=>{
   const {blocks}=makePlay();
   const backup=pastSound(blocks[0]);
-  assert.equal(incoming(blocks,[],[]).length,20);
+  const personal=PRESETS.filter(p=>p.original);
+  assert.deepEqual(incoming(blocks,[],[]),personal);
   blocks[0].layers=[PRESETS[0]];
   const queue=incoming(blocks,[PRESETS[1].file],[backup]).map(sourceKey);
-  assert.equal(queue[0],PRESETS[2].file);
+  assert.equal(queue[0],personal[2].file);
   assert.equal(queue.at(-1),blocks[0].recording);
   assert.ok(!queue.includes(PRESETS[0].file));
   assert.ok(!queue.includes(blocks[1].recording));
@@ -87,7 +88,7 @@ test('one visit backs up a complete mix without runtime audio, swapping restores
   assert.equal(a.round,1);
   assert.equal(a.history.length,1);
   assert.deepEqual(a.history[0].layers,prior);
-  assert.equal(titleOf(prior),'Voice + Birdsong');
+  assert.equal(titleOf(prior),'Voice + Window birds');
   assert.ok(!('local' in prior[1]));
   assert.deepEqual(block.layers,[PRESETS[1]]);
   assert.equal(play.blocks.filter(b=>b.layers).length,1);
@@ -102,26 +103,29 @@ test('one visit backs up a complete mix without runtime audio, swapping restores
 
 test('full archive requires a specific selection and rejects stale or premature clearing',async()=>{
   const a=new TowerArchive(),play=makePlay();
-  const add=block=>a.write(play,false,{block,next:[PRESETS[block.id]],arrival:true});
+  const add=block=>a.write(play,false,{block,next:[PRESETS[block.id%PRESETS.length]],arrival:true});
+  assert.equal(CAPACITY,100);
+  assert.equal(archiveSize(a.history),PRESETS.length);
+  const slots=CAPACITY-PRESETS.length;
   await add(play.blocks[0]);
   await assert.rejects(a.write(play,false,{remove:a.history[0]}),/changed/);
-  for(let i=1;i<CAPACITY;i++) await add(play.blocks[i]);
-  assert.equal(a.history.length,12);
+  for(let i=1;i<slots;i++) await add(play.blocks[i%50]);
+  assert.equal(archiveSize(a.history),100);
   const before=structuredClone(a.history);
-  await assert.rejects(add(play.blocks[12]),/full/);
+  await assert.rejects(add(play.blocks[51]),/full/);
   await assert.rejects(a.write(play,false,{remove:before[2]}),/changed/);
   assert.deepEqual(a.history,before);
-  assert.equal(play.blocks[12].layers,undefined);
-  assert.equal(a.round,CAPACITY);
+  assert.equal(play.blocks[51].layers,undefined);
+  assert.equal(a.round,slots);
   const remove=a.history[4];
   await a.write(play,false,{remove});
-  assert.equal(a.history.length,CAPACITY-1);
+  assert.equal(archiveSize(a.history),99);
   assert.ok(!a.history.includes(remove));
-  await add(play.blocks[12]);
-  assert.equal(a.history.length,CAPACITY);
-  assert.equal(a.round,CAPACITY+1);
+  await add(play.blocks[51]);
+  assert.equal(archiveSize(a.history),100);
+  assert.equal(a.round,slots+1);
   const swap=a.history[0];
-  assert.equal(rotate(a.history,pastSound(play.blocks[swap.block]),swap).length,12);
+  assert.equal(archiveSize(rotate(a.history,pastSound(play.blocks[swap.block]),swap)),100);
 });
 
 test('only clearing the last reference can delete the samples of a personal recording',()=>{

@@ -1,7 +1,16 @@
 import { original, PRESETS, ORIGINAL_COLOR } from './layers.js';
 import { RECORDINGS } from './recordings.js';
 
-export const CAPACITY = 12;
+export const CAPACITY = 100;
+// The six displayed cubes are views of the library. Only the library and
+// individual stored layers need slots, including both sounds in a mix.
+export function archiveSize(history) {
+  return history.reduce((count, entry) => count + entry.layers.length, PRESETS.length);
+}
+
+export function canStore(history, layers, remove = null) {
+  return archiveSize(history) + layers.length - (remove?.layers.length ?? 0) <= CAPACITY;
+}
 export const sourceKey = s => s.takeId || s.file || s.recording;
 export const labelOf = s => s.recording ? s.recording.replaceAll('-', ' ').replace(/^./, c=>c.toUpperCase()) : s.label;
 export const titleOf = layers => layers.map(labelOf).join(' + ');
@@ -35,12 +44,12 @@ export function candidates(blocks, history, activity, playerId) {
   });
 }
 
-// Once the twenty tile sounds have circulated, missing field recordings
-// can return. A sound in the tower never competes with a missing one.
+// Automatic replacements always come from the creator's recordings.
+// The other archive sounds enter the tower only through manual play.
 export function incoming(blocks, recent, history) {
   const active = new Set(blocks.flatMap(sources).map(sourceKey));
   const stored = new Set(history.flatMap(entry=>entry.layers).map(sourceKey));
-  const library = [...PRESETS, ...RECORDINGS.map(recording=>({
+  const library = [...PRESETS.filter(p=>p.original), ...RECORDINGS.map(recording=>({
     recording, label:'Original', color:ORIGINAL_COLOR
   }))];
   const score = s => {
@@ -57,8 +66,8 @@ export function pastSound(block, layers=sources(block)) {
 }
 
 export function rotate(history, outgoing, remove = null) {
-  if (history.length>=CAPACITY && !history.includes(remove)) throw Error('Archive full');
   if (remove && !history.includes(remove)) throw Error('Missing archive entry');
+  if (!canStore(history, outgoing.layers, remove)) throw Error('Archive full');
   return [outgoing,...history.filter(item=>item!==remove)];
 }
 

@@ -4,7 +4,7 @@ import { Microphone } from './microphone.js';
 import { MAX_AUDIO_SECONDS } from './audio-analysis.js';
 import { soundY } from './mobile-layout.js';
 import { playbackAt } from './field-audio.js';
-import { CAPACITY, displacedVoice } from './rotation.js';
+import { canStore, displacedVoice } from './rotation.js';
 import { enchant, matches, showEnchantment } from './enchantment.js';
 
 const element = (id) => document.getElementById(id);
@@ -195,7 +195,7 @@ export class ListeningDesk {
     const { archive }=this.play.stage;
     const old=displacedVoice(block,this.play.blocks,archive.history);
     if (!old) return true;
-    if (archive.history.length>=CAPACITY) {
+    if (!canStore(archive.history, old.layers)) {
       this.clearPreview();
       this.play.visit.openArchive(true);
       return false;

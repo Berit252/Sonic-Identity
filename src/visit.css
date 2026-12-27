@@ -60,6 +60,13 @@
 #backups header h2 {font-size:23px;margin:0;color:white;}
 #backups-close {font-size:27px;margin-right:-9px;}
 #backups {padding:16px 18px;}
+.archive-tabs {display:flex;gap:5px;padding:4px;margin-top:10px;border-radius:26px;background:#ffffff0d;}
+.archive-tabs button {flex:1;border-radius:22px;font-size:15px;color:#bdbdbd;}
+.archive-tabs button[aria-pressed="true"] {background:#eee;color:#0a0a0a;}
+#backup-info {font-size:14px;line-height:1.35;margin:13px 0;}
+.cube-row canvas {width:32px;height:32px;flex:none;border:1px solid #ffffff65;border-radius:5px;}
+.backup-row .listen span:last-child {min-width:0;overflow-wrap:anywhere;}
+.cube-row button:last-child:not(.listen) {font-size:15px;text-decoration:underline;text-underline-offset:4px;}
 #backup-list {overflow:auto;max-height:58dvh;touch-action:pan-y;overscroll-behavior:contain;}
 .backup-row {border-top:1px solid #fff3;gap:5px;font-size:15px;}
 .backup-row button {min-height:56px;}
