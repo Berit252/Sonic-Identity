@@ -36,6 +36,34 @@ export class StackLayout {
     this.refresh();
   }
 
+  restore(saved) {
+    if (!saved || saved.version !== 1 || saved.blocks.length !== this.blocks.length) return;
+    const slots = new Map();
+    const rows = saved.rows.map(row => row.map(s => {
+      const id = s.layer * 3 + s.slot;
+      const slot = {
+        id, layer: s.layer, slot: s.slot,
+        position: new THREE.Vector3().fromArray(s.position),
+        axis: new THREE.Vector3().fromArray(s.axis),
+        rotation: new THREE.Quaternion().fromArray(s.rotation)
+      };
+      slots.set(id, slot);
+      return slot;
+    }));
+    if (!rows.length || saved.blocks.some(b => !b.loose && !slots.has(b.slot))) return;
+    this.rows = rows;
+    for (const item of saved.blocks) {
+      const b = this.blocks[item.id];
+      b.slot = slots.get(item.slot) ?? null;
+      b.loose = item.loose && new THREE.Vector2().fromArray(item.loose);
+      if (!b.loose) {
+        b.mesh.position.copy(b.slot.position);
+        b.mesh.quaternion.copy(b.slot.rotation);
+      }
+    }
+    this.refresh();
+  }
+
   get top() {
     return this.rows.at(-1)[0].layer;
   }

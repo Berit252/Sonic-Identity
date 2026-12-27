@@ -1,7 +1,7 @@
-import { Microphone } from './microphone.js';
-import { MAX_AUDIO_SECONDS } from './audio-analysis.js';
-import { VOICE_COLOR, mixGains } from './layers.js';
-import { PLAYER_SLOT } from './echo-box.js';
+import { TowerArchive } from './archive.js';
+import { FieldAudio } from './field-audio.js';
+import { mixGains } from './layers.js';
+import { PLAYER_SLOT } from './recordings.js';
 import { CAPACITY, candidates, incoming, labelOf, sources, titleOf, unusedTakes, sourceKey } from './rotation.js';
 
 const get = id=>document.getElementById(id);
@@ -55,83 +55,122 @@ async function previewBuffer(audio,layers) {
 }
 
 export class Visit {
-  constructor(play) {
-    this.play=play;
-    this.archive=play.stage.archive;
-    this.audio=play.audio;
+  constructor(film, allowEntry) {
+    this.film=film;
+    this.allowEntry=allowEntry;
+    this.audio=new FieldAudio();
     this.sheet=get('arrival');
     this.list=get('backups');
     this.confirm=get('backup-confirm');
     this.serial=0;
     this.pending=true;
+    this.started=false;
     for(const dialog of [this.sheet,this.list,this.confirm]){
       dialog.addEventListener('keydown',e=>e.stopPropagation());
       dialog.addEventListener('cancel',e=>{
-        if(this.busy || this.mic || (dialog===this.sheet && !this.canDefer)) e.preventDefault();
+        if(this.busy || (dialog===this.sheet && !this.started)) e.preventDefault();
       });
       dialog.addEventListener('close',()=>this.stop());
     }
-    document.addEventListener('visibilitychange',()=>{
-      if(document.hidden) {this.stop(); this.cancelMic();}
-    });
-    window.addEventListener('pagehide',()=>this.cancelMic());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden) this.stop();});
     get('another-sound').onclick=()=>this.chooseSound(1);
     get('another-block').onclick=()=>this.chooseBlock(1);
     get('visit-play').onclick=e=>this.preview(e.currentTarget,[this.sound]);
     get('old-play').onclick=e=>this.preview(e.currentTarget,sources(this.block));
     get('visit-archive').onclick=()=>this.openArchive(this.full);
-    get('visit-later').onclick=()=>this.sheet.close();
-    get('visit-add').onclick=()=>this.full ? this.openArchive(true) : this.add(this.sound);
-    get('visit-mic').onclick=()=>this.record();
-    get('visit-stop').onclick=()=>this.mic?.stop();
-    get('visit-cancel').onclick=()=>this.cancelMic();
+    get('visit-later').onclick=()=>this.started ? this.sheet.close() : this.begin(true);
+    get('visit-add').onclick=()=>this.full ? this.openArchive(true) : this.begin();
     get('backups-close').onclick=()=>this.list.close();
     get('backup-no').onclick=()=>this.confirm.close();
     get('past-sounds').onclick=()=>{get('account').close();this.openArchive(false);};
-    get('resume-sound').onclick=()=>{get('account').close();this.open();};
+    get('resume-sound').onclick=()=>{
+      get('account').close();
+      this.play.controls.clearPreview();
+      this.populate();
+      this.sheet.showModal();
+    };
     get('profile').addEventListener('click',()=>{
+      this.stop();
       get('resume-sound').hidden=!this.pending;
       get('past-count').textContent=this.count;
     });
-    this.open();
+    get('account').addEventListener('close',()=>this.afterLogin());
+    // Reserve exactly the card's height, including longer labels and the
+    // full-archive message. The glass cover keeps its natural proportions.
+    this.observer=new ResizeObserver(()=>this.fitCover());
+    this.observer.observe(this.sheet);
+    this.fitCover();
+    this.loadProfile();
+  }
+
+  fitCover() {
+    if(this.started) return;
+    this.film.root.style.setProperty('--picker-height',this.sheet.offsetHeight+'px');
+    this.film.cover?.resize();
+  }
+
+  async loadProfile() {
+    this.busy=true;
+    const archive=this.archive=new TowerArchive();
+    this.audio.archive=archive;
+    this.refresh();
+    await archive.open();
+    if(archive!==this.archive) return;
+    this.board={blocks:archive.openingBlocks(),audio:this.audio};
+    this.busy=false;
+    await this.populate();
+  }
+
+  async afterLogin() {
+    if(this.started) return;
+    const request=this.request;
+    this.request=null;
+    const result=get('account').returnValue;
+    if(!result) return;
+    if(result==='signed-in') {
+      const oldBlock=this.block?.id, oldSound=sourceKey(this.sound || {});
+      await this.loadProfile();
+      // A returning listener must see the actual replacement before agreeing
+      // to it. An empty new account can continue with its exact preview.
+      if(this.archive.mixes || this.archive.carrier || this.archive.saved ||
+        this.block.id!==oldBlock || sourceKey(this.sound)!==oldSound) return;
+    }
+    if(request) this.begin(request.later);
   }
 
   get count(){return this.archive.history.length+' / '+CAPACITY;}
   get full(){return this.archive.history.length>=CAPACITY;}
-  // Never require a deletion, working storage, or a mic to enter the tower.
-  get canDefer(){return this.full || !this.archive.owner || this.failed || !this.archive.db;}
+  get canDefer(){return this.full || this.failed || (this.archive.owner && !this.archive.db);}
 
-  open() {
-    if(!this.pending || this.sheet.open) return;
-    this.play.controls.clearPreview();
-    this.targets=candidates(this.play.blocks,this.archive.history,this.archive.activity,PLAYER_SLOT);
-    this.sounds=incoming(this.play.blocks,this.archive.recent,this.archive.history);
-    this.targetIndex=this.soundIndex=0;
-    get('visit-no').textContent=this.archive.owner ? 'Visit '+pad(this.archive.round+1) : 'Guest';
+  populate() {
+    const {archive,board}=this;
+    this.targets=candidates(board.blocks,archive.history,archive.activity,PLAYER_SLOT);
+    this.sounds=incoming(board.blocks,archive.recent,archive.history);
+    const first=this.sound && this.sounds.findIndex(s=>sourceKey(s)===sourceKey(this.sound));
+    const target=this.block && this.targets.findIndex(b=>b.id===this.block.id);
+    this.soundIndex=this.pickedSound && first>=0 ? first : 0;
+    this.targetIndex=this.pickedBlock && target>=0 ? target : 0;
+    this.sound=null;
+    get('visit-no').textContent='Visit '+pad(archive.round+1);
     this.chooseBlock(0);
-    this.chooseSound(0);
-    this.sheet.showModal();
+    return this.chooseSound(0);
   }
 
   refresh(message='') {
-    const locked=!!(this.mic || this.busy);
+    const locked=!!this.busy;
     get('visit-archive').textContent='Archive '+this.count;
-    get('visit-status').textContent=message || (this.full ? 'Archive full. Choose one to clear.' :
-      this.archive.owner ? 'Record up to 15s or use this sound.' : 'Preview only. Changes are temporary.');
-    get('visit-pick').hidden=get('visit-actions').hidden=!!this.mic;
-    get('visit-later').hidden=!!this.mic || !this.canDefer;
-    get('visit-live').hidden=!this.mic;
-    get('visit-mic').hidden=this.full;
-    get('visit-add').textContent=this.full ? 'Make room' : 'Add sound';
-    for(const el of this.sheet.querySelectorAll('button')) {
-      if(!el.closest('#visit-live')) el.disabled=locked;
-    }
-    if (!this.full && !this.sound?.local) get('visit-add').disabled=true;
+    get('visit-status').textContent=message || (this.full ? 'Archive full. Choose one to clear.' : '');
+    get('visit-later').hidden=!this.started && (!this.canDefer || (locked && !this.full));
+    get('visit-add').textContent=this.full ? 'Make room' : 'start to collect';
+    for(const el of this.sheet.querySelectorAll('button')) el.disabled=locked;
+    if(!this.full && !this.sound?.local) get('visit-add').disabled=true;
     get('visit-play').disabled=locked || !this.sound?.local;
+    if(!this.started) get('profile').disabled=locked;
   }
 
   chooseBlock(step) {
     this.stop();
+    if(step) this.pickedBlock=true;
     this.targetIndex=(this.targetIndex+step)%this.targets.length;
     this.block=this.targets[this.targetIndex];
     get('visit-block').textContent='Block '+pad(this.block.id+1);
@@ -141,6 +180,7 @@ export class Visit {
 
   async chooseSound(step) {
     this.stop();
+    if(step) this.pickedSound=true;
     do {
       this.soundIndex=(this.soundIndex+step)%this.sounds.length;
       step=1;
@@ -153,11 +193,12 @@ export class Visit {
       sound.local=await this.audio.load(sound);
       if (this.sound!==sound) return;
       drawWave(sound.local);
-      if (!this.mic) this.refresh();
+      this.failed=false;
+      this.refresh();
     } catch {
       if(this.sound===sound) {
         this.failed=true;
-        if (!this.mic) this.refresh('Try another sound.');
+        this.refresh('Try another sound.');
       }
     }
   }
@@ -190,69 +231,53 @@ export class Visit {
     }
   }
 
-  cancelMic() {
-    if(!this.mic) return;
-    this.mic.stop(true);
-    this.mic=null;
-    clearInterval(this.clock);
-    this.audio.quietTower(false);
-    this.refresh();
-  }
-
-  async record() {
-    if(this.mic || this.full) return;
+  async begin(later=false) {
+    if(this.busy || !this.pending || (!later && (this.full || !this.sound?.local))) return;
     this.stop();
     this.audio.unlock();
-    this.audio.quietTower(true);
-    const mic=this.mic=new Microphone();
-    get('visit-stop').disabled=true;
-    get('visit-clock').textContent='Allow mic access';
-    this.refresh('Tap stop to add your voice.');
-    try {
-      const blob=await mic.capture(()=>{
-        const start=performance.now();
-        get('visit-stop').disabled=false;
-        const tick=()=>{get('visit-clock').textContent=pad(Math.max(0,MAX_AUDIO_SECONDS-Math.floor((performance.now()-start)/1000)))+'s';};
-        tick();
-        this.clock=setInterval(tick,200);
-      });
-      if(!blob || mic!==this.mic) return;
-      clearInterval(this.clock);
-      get('visit-stop').disabled=true;
-      get('visit-clock').textContent='Processing';
-      const take=await this.audio.decodeTake(blob);
-      if(mic!==this.mic) return;
-      this.cancelMic();
-      this.sound=this.archive.capture(this.block,{...take,label:'Voice',color:VOICE_COLOR});
-      get('incoming-title').textContent='Voice';
-      drawWave(take.local);
-      await this.add(this.sound);
-    } catch (error) {
-      if(mic!==this.mic) return;
-      this.cancelMic();
-      this.refresh(error.name==='NotAllowedError' ? 'Mic blocked. Pick a city sound.' : 'No audio. Try again or use this sound.');
+    if(!this.started) {
+      if(!this.film.primed) this.film.prime();
+      if(!this.allowEntry()) {
+        this.request={later};
+        return;
+      }
     }
-  }
-
-  async add(sound) {
-    if(this.busy || this.full || !sound.local || !this.pending) return;
-    this.stop();
-    this.audio.unlock();
-    this.busy=true;
-    this.refresh('Adding sound…');
-    try {
-      await this.archive.write(this.play,false,{block:this.block,next:[sound],arrival:true});
-    } catch(error) {
-      this.busy=false;
-      this.failed=true;
-      this.refresh(error.message.includes('tab') ? error.message : 'Not saved. Check storage and retry.');
+    if(!later) {
+      this.busy=true;
+      this.refresh();
+      try {
+        await this.archive.write(this.board,false,{block:this.block,next:[this.sound],arrival:true});
+      } catch(error) {
+        this.busy=false;
+        this.failed=true;
+        this.refresh(error.message.includes('tab') ? error.message : 'Not saved. Check storage and retry.');
+        return;
+      }
+      this.pending=this.busy=false;
+    }
+    this.sheet.close();
+    if(this.started) {
+      this.activate();
       return;
     }
-    this.pending=this.busy=false;
-    this.sheet.close();
-    this.play.focus=this.block;
-    this.play.activate(this.block);
-    this.play.controls.notice('Added · '+labelOf(sound));
+    this.started=true;
+    this.observer.disconnect();
+    this.sheet.classList.remove('landing');
+    get('profile').disabled=false;
+    this.film.start();
+  }
+
+  attach(play) {
+    this.play=this.board=play;
+    this.film=null;
+    if(!this.pending) this.activate();
+  }
+
+  activate() {
+    const block=this.play.blocks[this.block.id];
+    this.play.focus=block;
+    this.play.activate(block);
+    this.play.controls.notice('Added · '+labelOf(this.sound));
   }
 
   openArchive(cleanup) {
@@ -290,9 +315,9 @@ export class Visit {
 
   ask(entry,clear) {
     this.stop();
-    const block=this.play.blocks[entry.block];
+    const block=this.board.blocks[entry.block];
     const remaining=this.archive.history.filter(h=>h!==entry);
-    const drops=unusedTakes(entry,this.play.blocks.map(sources),remaining,this.archive.saved,this.archive.carrier);
+    const drops=unusedTakes(entry,this.board.blocks.map(sources),remaining,this.archive.saved,this.archive.carrier);
     get('backup-question').textContent=clear ? 'Clear this backup?' : 'Swap back on block '+pad(block.id+1)+'?';
     get('backup-note').textContent=clear ? titleOf(entry.layers)+(drops.length ?
       ' · This permanently deletes '+drops.length+' unused voice recording'+(drops.length===1?'':'s')+'.' : ' · This cannot be undone.') :
@@ -303,17 +328,14 @@ export class Visit {
       if(this.busy) return;
       this.busy=yes.disabled=get('backup-no').disabled=true;
       try {
-        await this.archive.write(this.play,false,clear?{remove:entry}:{block,next:entry.layers,remove:entry});
+        await this.archive.write(this.board,false,clear?{remove:entry}:{block,next:entry.layers,remove:entry});
         this.confirm.close();
         if(this.sheet.open) {
           this.list.close();
-          if(!clear) {
-            this.sheet.close();
-            this.open();
-          }
+          if(!clear) await this.populate();
         } else if(this.cleanup) this.list.close();
         else this.drawArchive(clear?'Cleared · '+this.count:'Restored · '+this.count);
-        this.play.controls.refresh();
+        this.play?.controls.refresh();
       } catch(error) {
         get('backup-note').textContent=error.message.includes('tab') ? error.message : 'Could not save. Try again.';
       } finally {

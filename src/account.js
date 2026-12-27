@@ -90,6 +90,7 @@ export function bindAccount() {
 
   function open() {
     const user = currentListener();
+    dialog.returnValue = '';
     mode(false);
     form.hidden = !!user;
     signOut.hidden = !user;
@@ -155,7 +156,7 @@ export function bindAccount() {
         error.scrollIntoView({ block: 'nearest' });
       } else {
         preview = false;
-        dialog.close();
+        dialog.close('signed-in');
       }
     } catch {
       error.textContent = 'Storage blocked. Try preview.';
@@ -171,7 +172,7 @@ export function bindAccount() {
   });
   guest.addEventListener('click', () => {
     preview = true;
-    dialog.close();
+    dialog.close('guest');
   });
   window.visualViewport?.addEventListener('resize', fit);
   window.visualViewport?.addEventListener('scroll', fit);
@@ -179,7 +180,6 @@ export function bindAccount() {
     if (!e.key || e.key === SESSION) location.reload();
   });
   updateProfile();
-  if (!currentListener()) open();
   return () => {
     if (dialog.open) return false;
     if (currentListener() || preview) return true;

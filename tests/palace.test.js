@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { StackLayout, ROW_STEP } from '../src/stack-rules.js';
-import { snapshot, restoreBoard } from '../src/archive.js';
+import { snapshot } from '../src/archive.js';
 import { palacePlan, spatial, clearAt, fly, masonry, bounds, start, HEARING } from '../src/palace-plan.js';
 import { PLAYER_SLOT } from '../src/echo-box.js';
 import { tileDesign } from '../src/tile-patterns.js';
@@ -49,7 +49,7 @@ test('a saved raised course, holes and loose reservations survive reloading and 
   layout.place(blocks[20],layout.targets[0]);
   const save=structuredClone(snapshot(play));
   const restored=tower();
-  restoreBoard(restored.layout,save);
+  restored.layout.restore(save);
   assert.deepEqual(snapshot(restored).rows,save.rows);
   assert.deepEqual(snapshot(restored).blocks,save.blocks);
   assert.equal(restored.layout.bottom,1);

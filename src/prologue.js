@@ -133,6 +133,15 @@ export class Prologue {
     if (!this.cover) this.root.classList.add('paused');
   }
 
+  // Run within the first touch, before a profile or IndexedDB operation.
+  prime() {
+    const video = this.video;
+    video.preload = 'auto';
+    video.play().catch(() => {});
+    video.pause();
+    this.primed = true;
+  }
+
   async start() {
     if (this.done || this.entering || this.button.disabled) return;
     if (this.cover && this.allowEntry && !this.allowEntry()) return;
@@ -143,9 +152,7 @@ export class Prologue {
       this.root.classList.add('diving');
       // Unlock this element synchronously with the gesture. Immediately
       // pausing leaves the playhead at zero during the entire camera move.
-      video.preload = 'auto';
-      video.play().catch(() => {});
-      video.pause();
+      if (!this.primed) this.prime();
       await this.cover.enter();
       this.cover = null;
       this.entering = false;
@@ -166,7 +173,7 @@ export class Prologue {
     video.play().catch((error) => {
       if (this.done || !video.paused) return;
       if (error.name === 'NotAllowedError' || error.name === 'AbortError') {
-        this.prompt(this.started ? 'Resume' : 'Sort sounds');
+        this.prompt(this.started ? 'Resume' : 'Play');
       } else this.failed();
     });
   }

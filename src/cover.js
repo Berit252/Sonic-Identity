@@ -4,9 +4,11 @@ import { ease } from './framing.js';
 // The resting sphere's radius is one world unit.
 export const eye = 4.8;
 export const paperZ = -2.4;
+// The sound picker leaves a near-square area for the title on phones.
+export const stackedAspect = 1.16;
 export function coverLayout(width, height) {
-  const portrait = width / height < 0.94;
-  const radius = portrait ? Math.min(0.349 * width, 0.206 * height) : Math.min(0.19 * width, 0.353 * height);
+  const portrait = width / height < stackedAspect;
+  const radius = portrait ? Math.min(0.349 * width, 0.188 * height) : Math.min(0.19 * width, 0.353 * height);
   return {
     width,
     height,
@@ -179,6 +181,9 @@ export class Cover {
     const w = Math.max(1, this.root.clientWidth),
       h = Math.max(1, this.root.clientHeight);
     const frame = (this.layout = coverLayout(w, h));
+    this.root.classList.toggle('stacked-title',frame.portrait);
+    const expand=Math.max(innerWidth/w,innerHeight/h)*1.24;
+    this.root.style.setProperty('--expand',expand);
     this.root.style.setProperty('--diameter', frame.radius * 2 + 'px');
     this.root.style.setProperty('--axis', frame.axis * 100 + '%');
     this.root.style.setProperty('--label-offset', (frame.caption - frame.axis) * h + 'px');

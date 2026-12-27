@@ -10,7 +10,12 @@ test('the cover shares the game font and has one entrance', () => {
   assert.match(layer, /aria-label="Sonic Identity"/);
   assert.match(layer, /data-echo="Shanghainese"/);
   assert.equal(layer.match(/<button /g).length, 1);
-  assert.match(layer, />Sort sounds</);
+  assert.match(layer, />Resume</);
+  const picker=html.match(/<dialog id="arrival" open[^]*?<\/dialog>/)?.[0];
+  assert.ok(picker);
+  assert.match(picker, /id="another-sound"/);
+  assert.match(picker, /id="visit-add"[^>]*>start to collect</);
+  assert.doesNotMatch(picker, /Record|visit-mic|Add sound/i);
   const css = readFileSync(new URL('../src/prologue.css', import.meta.url), 'utf8');
   for (const selector of ['#wordmark', '.sort-label']) {
     const rule = css.split(selector + ' {')[1].split('}')[0];
@@ -19,6 +24,12 @@ test('the cover shares the game font and has one entrance', () => {
   const font = '/fonts/bitcount-grid-double-latin.woff2';
   assert.ok(html.includes(font));
   assert.equal(readFileSync(new URL('../public' + font, import.meta.url)).toString('ascii', 0, 4), 'wOF2');
+});
+
+test('the wordmark stacks in the near-square space above or beside the sound card',()=>{
+  assert.equal(coverLayout(390,408).portrait,true);
+  assert.equal(coverLayout(442,390).portrait,true);
+  assert.equal(coverLayout(320,214).portrait,false);
 });
 
 test('projection follows the cover radius across narrow, rotated and wide viewports', () => {

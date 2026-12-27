@@ -14,6 +14,39 @@ const makePlay = () => ({
   setLayers(block, layers) {block.layers=layers;}
 });
 
+test('the opening picker commits one swap before the tower exists and a later restore only reads it', async()=>{
+  const archive=new TowerArchive();
+  const previous=[voice,PRESETS[3]];
+  archive.mixes=RECORDINGS.map((_,i)=>i===7 ? previous : null);
+  const cover={blocks:archive.openingBlocks()};
+  assert.equal(cover.blocks.length,54);
+  assert.equal(cover.blocks[3].recording,RECORDINGS[3]);
+  assert.deepEqual(cover.blocks[7].layers,previous);
+  await archive.write(cover,false,{block:cover.blocks[7],next:[{...PRESETS[0],local:{}}],arrival:true});
+  assert.equal(archive.history.length,1);
+  assert.deepEqual(archive.history[0].layers.map(sourceKey),previous.map(sourceKey));
+  assert.equal(cover.blocks[7].layers[0].file,PRESETS[0].file);
+  const game=makePlay();
+  game.layout={restore(){}};
+  archive.restore(game);
+  assert.equal(game.blocks[7].layers[0].file,PRESETS[0].file);
+  assert.ok(!('local' in game.blocks[7].layers[0]));
+  assert.equal(archive.round,1);
+  assert.equal(archive.history.length,1);
+});
+
+test('opening a saved profile reads its current mix and preserves both saved views',()=>{
+  const archive=new TowerArchive();
+  archive.saved={blocks:RECORDINGS.map(()=>({layers:[PRESETS[0]]}))};
+  archive.carrier={blocks:RECORDINGS.map(()=>({layers:[voice]}))};
+  assert.equal(archive.openingBlocks()[1].layers[0].takeId,voice.takeId);
+  archive.mixes=RECORDINGS.map(()=>null);
+  assert.equal(archive.openingBlocks()[1].layers,null);
+  assert.equal(archive.saved.blocks[1].layers[0].file,PRESETS[0].file);
+  assert.equal(archive.carrier.blocks[1].layers[0].takeId,voice.takeId);
+  assert.equal(archive.history.length,0);
+});
+
 test('recommendations protect the chosen block, edited sounds, and voices', () => {
   const {blocks}=makePlay();
   const player=44;

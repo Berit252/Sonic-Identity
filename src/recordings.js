@@ -20,3 +20,6 @@ export const RECORDINGS = [
   'market-stalls', 'electric-race', 'bird-whistles',
   'bicycle-and-voice', 'bus-announcement', 'arcade-laughter'
 ];
+
+// The custom tile sits on the fourth row from the top in the starting tower.
+export const PLAYER_SLOT = RECORDINGS.length - 10;

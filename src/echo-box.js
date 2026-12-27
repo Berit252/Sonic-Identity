@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { applyTileGlaze, BLOCK_HEIGHT, BLOCK_WIDTH, LAYERS } from './block-tower.js';
+import { applyTileGlaze, BLOCK_HEIGHT, BLOCK_WIDTH } from './block-tower.js';
+import { PLAYER_SLOT } from './recordings.js';
 
 export const FINISHES = [
   ['01-nanchang-gold', 'Amber quatrefoil', 22],
@@ -14,7 +15,7 @@ export const FINISHES = [
 ];
 
 // The front lane on the fourth course from the crown exposes the long face.
-export const PLAYER_SLOT = (LAYERS - 4) * 3 + 2;
+export { PLAYER_SLOT };
 const base = import.meta.env?.BASE_URL ?? './';
 const loader = new GLTFLoader();
 

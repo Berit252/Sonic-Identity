@@ -32,7 +32,8 @@ export class SoundStack {
     this.voices = [];
     this.time = 0;
     this.reduced = stage.reduced;
-    this.audio = new FieldAudio((b, error) => {
+    this.audio = stage.visit?.audio ?? new FieldAudio();
+    this.audio.onError = (b, error) => {
       if (this.stage.carrier) {
         this.audio.stop(b);
         this.stage.carrier.hint('Sound unavailable');
@@ -43,7 +44,7 @@ export class SoundStack {
       } else this.mute(b);
       this.controls?.notice('Sound unavailable');
       console.warn('Unable to play recording', b.recording, error);
-    });
+    };
     this.audio.archive = stage.archive;
     // Hit-test a vacated slot at its true depth, including when a neighbouring
     // layer can be seen through it. There is no separate drop surface in the UI.

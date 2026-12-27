@@ -3,9 +3,7 @@ import { ListeningDesk } from './listening-desk.js';
 import { SoundStack } from './sound-stack.js';
 import { Opening } from './opening.js';
 import { matchFrame } from './framing.js';
-import { TowerArchive } from './archive.js';
 import { bindPalace } from './palace-ui.js';
-import { Visit } from './visit.js';
 
 function startGame(stage) {
   // Bind the game only once the chosen model is in the tower. This also
@@ -16,15 +14,16 @@ function startGame(stage) {
   bindPalace(play);
   document.body.classList.add('is-playing');
   play.update(0, stage.lastNow / 1000);
-  play.visit = new Visit(play);
+  play.visit = stage.visit;
+  play.visit.attach(play);
 }
 
-export async function run(film) {
+export async function run(film, visit) {
   const canvas = document.querySelector('#stage');
   const data = { segments: __TOWER_SEGMENTS__ };
   const stage = new LaserCitadel({ canvas, data });
-  stage.archive = new TowerArchive();
-  const archiveReady = stage.archive.open();
+  stage.visit = visit;
+  stage.archive = visit.archive;
   window.addEventListener('resize', () => stage.resize(), { passive: true });
 
   // Compile the scene once while the first model loads. The video player
@@ -39,7 +38,7 @@ export async function run(film) {
   } else opening = null;
   document.body.classList.add('is-ready');
 
-  await Promise.all([film.finished, archiveReady]);
+  await film.finished;
   const duration = film.skipped ? 0 : stage.reduced ? 420 : 2550;
   let revealing = true, elapsed = 0, last = 0;
   const frame = (now) => {

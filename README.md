@@ -18,19 +18,19 @@ Once dependencies are installed, the local server needs no external media or API
 
 ## Phone and account
 
-On first visit, choose **Sign up** and enter a username (2–24 letters, numbers, dots, dashes or underscores) and a password of at least eight characters. Tap the person icon at the top right to sign out. The browser remembers the session for seven days and the last pattern and colors chosen with Play.
+The opening screen lets everyone preview sounds. Tap **start to collect** or the profile icon to sign in. New players can choose **Sign up** and enter a username (2–24 letters, numbers, dots, dashes or underscores) and a password of at least eight characters. The profile icon also lets you sign out. The browser remembers the session for seven days and the last pattern and colors chosen with Play.
 
 This static prototype uses local profiles on one browser and origin. It stores a salted PBKDF2 password verifier, a local session and the editor choice in browser storage. Use a demo password. Anyone with control of the browser can access local data. Clearing site data removes accounts and saved work. There is no server authentication, recovery or cross-device syncing.
 
 ## One sound per visit
 
-Entering the tower from the tile editor starts a visit. Preview the suggested sound and the existing block, change either choice, then tap **Add sound**. **Record** accepts up to 15 seconds from the microphone. Stop to add the take or cancel to return to the selection. Returning from the palace stays in the same visit.
+Before the film, preview the suggested sound and the block it would replace. Shuffle to hear a different city sound or tap **Next** to change the target block. **start to collect** archives the outgoing sound and starts the film. If signing in loads an existing tower, review the replacement on that account before continuing. The tower opens with the selected sound already in place. To record your own audio, use the microphone inside the tower.
 
 The tower keeps 54 blocks. Suggestions leave the player's own tile alone and favor original sounds, then previous replacements, then mixes, with personal recordings last. Within each group, the three most recently archived blocks get a break. A longer silence ranks first, with fewer plays breaking ties. Listening in the tower and approaching a sound in the palace both count. The city collection rotates through clips absent from the tower when possible. Older clips can return as the collection cycles.
 
 The outgoing sound or two-track mix moves to **Sound archive** in the profile. **Swap** restores it to the same block and keeps the current sound in its place. The archive also protects the last copy of a personal recording when it drops out of a rolling mix. At 12 backups **Clear** appears. Listen first and confirm one choice to free a slot. Nothing expires automatically. A voice recording is deleted only after an explicit warning and only if the tower, remaining backups, saved carrier and any earlier palace no longer use it.
 
-When full, **Later** keeps all backups and opens the tower. Return via the profile and **New sound**. This option is also available to guests and when a sound or local save fails. Guest changes last until reload.
+When full, **Later** keeps all backups and opens the tower. Return via the profile and **New sound**. This option is also available when a sound or local save fails. Guest changes last until reload.
 
 ## Save and assemble
 
@@ -46,9 +46,9 @@ Use HTTPS on a phone for accounts and recording. A plain HTTP address on a local
 
 ## Start the film
 
-On the **Sonic Identity** cover, press the glass or **Sort sounds**. Tap the picture or press Space to pause. Use **Resume** to continue or **Skip** to go straight to the editor.
+On the **Sonic Identity** cover, tap **start to collect**. Tap the picture or press Space to pause. Use **Resume** to continue or **Skip** to go straight to the editor.
 
-The cover title and play label share the game's Bitcount Grid Double font. A faint Shanghainese wordmark drifts behind the title and refracts in the glass. Monochrome film grain covers the background and glass, then fades to black before the film. The title canvas supplies both the background and the refracted lettering. On portrait screens the words sit above and below the glass. The cover releases its WebGL renderer before the tower starts loading.
+The cover title and sound controls share the game's Bitcount Grid Double font. A faint Shanghainese wordmark drifts behind the title and refracts in the glass. Monochrome film grain covers the background and glass, then fades to black before the film. The title canvas supplies both the background and the refracted lettering. On portrait screens the words sit above and below the glass. The cover releases its WebGL renderer before the tower starts loading.
 
 The player selects a film from [public/intro](public/intro/) before buffering. Phones and portrait windows use the 30-second Echo-07-iPhone-Follow shot at 720 × 1566. The fast-start MP4 retains all 720 frames and the original stereo AAC stream. A WebM fallback and a WebP of the last frame accompany it. Rotating the phone retains the current shot and playhead. Wide desktop windows use the original 27-second film at 720p, 1080p or 1440p.
 

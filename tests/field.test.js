@@ -135,9 +135,9 @@ test('the game, archive and palace use English throughout', () => {
       .trim();
   const prompt = strip(body.match(/<h1[^>]*>[^]*?<\/h1>/)[0]);
   assert.equal(prompt, 'Which sounds belong to you?');
-  const start = body.match(/<button id="sort"[^>]*>[^]*?<\/button>/)?.[0];
+  const start = body.match(/<button type="button" id="visit-add"[^>]*>[^]*?<\/button>/)?.[0];
   assert.ok(start);
-  assert.equal(strip(start), 'Sort sounds');
+  assert.equal(strip(start), 'start to collect');
   assert.match(body, /<dialog id="account".*aria-labelledby="account-title"/);
   assert.match(body, /<button id="reset".*aria-label="Reset tower"/);
   const editor = body.match(/<section id="opening"[^]*?<\/section>/)[0];

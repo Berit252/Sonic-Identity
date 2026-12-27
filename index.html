@@ -101,7 +101,7 @@
               </defs>
               <path fill="url(#opal)" d="M 3 14 Q 3 -3 18 5 L 89 46 Q 106 56 89 66 L 18 107 Q 3 115 3 98 Z" />
             </svg>
-            <span class="sort-label">Sort sounds</span>
+            <span class="sort-label">Resume</span>
           </button>
         </div>
       </div>
@@ -261,8 +261,8 @@
           <span id="walk-tip" role="status">Joystick to fly · Swipe to look</span>
         </section>
       </div>
-      <dialog id="arrival" class="sound-sheet" aria-labelledby="visit-title">
-        <header><span id="visit-no"></span><button id="visit-archive" type="button"></button></header>
+      <dialog id="arrival" open class="sound-sheet landing" aria-labelledby="visit-title">
+        <header><span id="visit-no">Visit 01</span><button id="visit-archive" type="button">Archive 0 / 12</button></header>
         <h2 id="visit-title">New sound</h2>
         <div id="visit-pick">
           <div class="sound-row">
@@ -283,17 +283,11 @@
             <button id="another-block" type="button" aria-label="Choose another block">Next</button>
           </div>
         </div>
-        <div id="visit-live" hidden>
-          <output id="visit-clock"></output>
-          <button type="button" id="visit-stop">Stop &amp; add</button>
-          <button type="button" id="visit-cancel">Cancel</button>
-        </div>
         <p id="visit-status" role="status"></p>
         <div class="sound-actions" id="visit-actions">
-          <button type="button" id="visit-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></svg>Record</button>
-          <button type="button" id="visit-add">Add sound</button>
+          <button type="button" id="visit-add" disabled>start to collect</button>
         </div>
-        <button id="visit-later" type="button">Later</button>
+        <button id="visit-later" type="button" hidden>Later</button>
       </dialog>
       <dialog id="backups" class="sound-sheet" aria-labelledby="backups-title">
         <header><h2 id="backups-title">Sound archive</h2><button type="button" id="backups-close" aria-label="Close archive">×</button></header>

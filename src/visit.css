@@ -49,13 +49,14 @@
 .old-sound .listen-icon,.backup-row .listen-icon {color:white;background:transparent;border:1px solid #fff6;}
 #another-block {font-size:16px;}
 #visit-status {text-align:center;margin:16px 0;}
-.sound-actions button, #visit-live>button {min-height:49px;border-radius:30px;flex:1;border:1px solid #fff6;}
-.sound-actions button:last-child,#visit-stop {background:white;color:#070707;font-weight:500;}
-#visit-mic {display:flex;align-items:center;justify-content:center;gap:6px;}
-#visit-add {flex:1.3;}
+.sound-actions button {min-height:49px;border-radius:30px;flex:1;border:1px solid #fff6;}
+.sound-actions button:last-child {background:white;color:#070707;font-weight:500;}
+
+#visit-add {font-size:19px;letter-spacing:.01em;}
+#visit-actions {margin-top:18px;}
+#visit-status:empty {display:none;}
 #visit-later {width:100%;color:#bbb;font-size:16px;margin-top:3px;}
-#visit-clock {display:block;font-size:26px;text-align:center;padding:40px 0;}
-#visit-live>button {width:100%;margin:5px 0;}
+
 #backups header h2 {font-size:23px;margin:0;color:white;}
 #backups-close {font-size:27px;margin-right:-9px;}
 #backups {padding:16px 18px;}
@@ -74,15 +75,85 @@
   #incoming-wave {height:35px;margin:9px auto 15px;}
   #visit-status {margin:10px 0;}
 }
-@media(orientation:landscape) and (max-height:500px) {
-  #arrival {width:min(600px,100vw - 34px);padding:10px 20px;}
-  #arrival header {float:right;}
-  #arrival h2 {min-height:44px;margin:0;display:flex;align-items:center;}
-  #visit-pick {display:grid;grid-template-columns:1fr 1fr;column-gap:25px;}
-  #incoming-wave {grid-area:2/1;height:31px;margin:5px 0;}
-  .swap-caption {grid-area:1/2;border:0;padding:0;}
-  #visit-clock {padding:6px 0;}
-  #visit-live>button {width:48%;}
-  #visit-status {margin:7px 0;}
-  #visit-later {margin:0;}
+/* The sound picker shares the initial screen with the glass title.
+   During the film only the pause/resume control uses the old centre button. */
+#app {
+  --picker-gap:calc(clamp(14px,3dvh,32px) + env(safe-area-inset-bottom));
+  --picker-width:min(438px,100vw - 36px);
+}
+#prologue:not(.arrived) {background:var(--grain) #08080b;}
+#prologue:not(.arrived) :is(#reel,#sort) {visibility:hidden;pointer-events:none;}
+#prologue:not(.arrived) #overture {
+  height:max(108px,calc(100% - var(--picker-height,385px) - var(--picker-gap)));
+  transform-origin:50% 0;
+  mask-image:linear-gradient(to bottom, black 85%, transparent);
+}
+#prologue.diving #overture {
+  transform:scale(var(--expand));
+  transition:transform 1.18s cubic-bezier(.42,.05,.35,1);
+}
+#arrival.landing {
+  position:absolute;
+  inset:auto 0 var(--picker-gap);
+  z-index:26;
+  margin:0 auto;
+  max-width:none;
+  max-height:calc(100dvh - 85px - env(safe-area-inset-top) - var(--picker-gap));
+  width:var(--picker-width);
+  padding:10px 21px 21px;
+  box-shadow:0 12px 36px #0008;
+}
+#arrival.landing h2 {margin:6px 0 12px;}
+#arrival.landing .listen {overflow-wrap:anywhere;}
+#arrival.landing #visit-later {margin-bottom:-12px;}
+#arrival.landing #incoming-wave {height:clamp(34px,6.2dvh,58px);}
+#arrival.landing #visit-archive {margin-right:-4px;padding:0 4px;}
+#arrival.landing #visit-no {color:#c5c5c5;}
+#arrival.landing .swap-caption {font-size:clamp(14px,3.8vw,16px);}
+#arrival.landing #incoming-title {font-size:clamp(17px,4.85vw,21px);}
+@media (min-width:675px) and (min-aspect-ratio:11/10), (max-height:500px) and (min-aspect-ratio:4/3) {
+  #app {
+    --picker-width:clamp(292px,43vw,426px);
+    --picker-gap:calc(clamp(16px,4.6vw,104px) + env(safe-area-inset-right));
+  }
+  #prologue:not(.arrived) #overture {
+    width:calc(100% - var(--picker-width) - var(--picker-gap));
+    height:100%;
+    transform-origin:0 50%;
+    mask-image:linear-gradient(to right,black 96%,transparent);
+  }
+  #prologue:not(.arrived) #overture.stacked-title {
+    mask-image:linear-gradient(to right,black 84%,transparent);
+  }
+  #arrival.landing {
+    inset:0 var(--picker-gap) 0 auto;
+    margin:auto 0;
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding:16px 24px 24px;
+  }
+  #app:has(#arrival.landing) #profile {
+    left:calc(var(--edge) + env(safe-area-inset-left));right:auto;
+  }
+}
+@media(max-height:720px),(max-width:355px) {
+  #arrival.landing {padding:6px 16px 16px;}
+  #arrival.landing h2 {margin:0 0 4px;font-size:23px;}
+  #arrival.landing #incoming-wave {margin:9px 0 13px;height:36px;}
+  #arrival.landing .swap-caption {padding:11px 0 3px;}
+  #arrival.landing #visit-actions {margin-top:12px;}
+  #arrival.landing #visit-status {margin:6px 0;}
+  #arrival.landing #visit-archive, #arrival.landing header {font-size:15px;}
+}
+@media (max-height:440px) {
+  #arrival.landing {padding:0 15px 12px;}
+  #arrival.landing h2 {font-size:20px;margin:0;}
+  #arrival.landing #incoming-wave {height:26px;margin:5px 0 10px;}
+  #arrival.landing .swap-caption {font-size:14px;padding:6px 0 0;}
+  #arrival.landing #visit-add {font-size:17px;min-height:44px;}
+  #arrival.landing #visit-actions {margin-top:7px;}
+  #arrival.landing #incoming-title {font-size:17px;}
+  #arrival.landing .listen {font-size:15px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #prologue.diving #overture {transition:none;transform:none;}
 }

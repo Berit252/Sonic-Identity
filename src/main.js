@@ -1,5 +1,6 @@
 import { Prologue } from './prologue.js';
 import { bindAccount } from './account.js';
+import { Visit } from './visit.js';
 import './style.css';
 import './prologue.css';
 import './account.css';
@@ -9,14 +10,16 @@ import './palace.css';
 import './carrier.css';
 import './visit.css';
 
-const film = new Prologue(bindAccount());
+const allowEntry = bindAccount();
+const film = new Prologue(() => visit.started);
+const visit = new Visit(film, allowEntry);
 
 // Load the tower during the film, after the glass renderer has been released.
 requestAnimationFrame(() => requestAnimationFrame(async () => {
   try {
     await film.screening;
     const { run } = await import('./game.js');
-    await run(film);
+    await run(film, visit);
   } catch (error) {
     console.error(error);
     await film.finished;

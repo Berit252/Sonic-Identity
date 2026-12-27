@@ -1,5 +1,5 @@
-import * as THREE from 'three';
 import { currentListener } from './account.js';
+import { RECORDINGS } from './recordings.js';
 import { CAPACITY, pastSound, rotate, sourceKey, unusedTakes } from './rotation.js';
 
 // The archive contains only data. GPU resources and AudioNodes stay in this page.
@@ -21,34 +21,6 @@ export function snapshot(play) {
       design: structuredClone(b.mesh.userData.design)
     }))
   };
-}
-
-export function restoreBoard(layout, saved) {
-  if (!saved || saved.version !== 1 || saved.blocks.length !== layout.blocks.length) return;
-  const slots = new Map();
-  const rows = saved.rows.map(row => row.map(s => {
-    const id = s.layer * 3 + s.slot;
-    const slot = {
-      id, layer: s.layer, slot: s.slot,
-      position: new THREE.Vector3().fromArray(s.position),
-      axis: new THREE.Vector3().fromArray(s.axis),
-      rotation: new THREE.Quaternion().fromArray(s.rotation)
-    };
-    slots.set(id, slot);
-    return slot;
-  }));
-  if (!rows.length || saved.blocks.some(b => !b.loose && !slots.has(b.slot))) return;
-  layout.rows = rows;
-  for (const item of saved.blocks) {
-    const b = layout.blocks[item.id];
-    b.slot = slots.get(item.slot) ?? null;
-    b.loose = item.loose && new THREE.Vector2().fromArray(item.loose);
-    if (!b.loose) {
-      b.mesh.position.copy(b.slot.position);
-      b.mesh.quaternion.copy(b.slot.rotation);
-    }
-  }
-  layout.refresh();
 }
 
 function openDatabase() {
@@ -107,11 +79,21 @@ export class TowerArchive {
     }
   }
 
+  // The title screen only needs the 54 source assignments. The game will
+  // read the same assignments when its geometry is ready after the film.
+  layersFor(id) {
+    return this.mixes ? this.mixes[id] : (this.carrier ?? this.saved)?.blocks[id]?.layers;
+  }
+
+  openingBlocks() {
+    return RECORDINGS.map((recording,id)=>({id,recording,layers:this.layersFor(id)}));
+  }
+
   restore(play) {
     const board=this.carrier ?? this.saved;
-    restoreBoard(play.layout, board);
+    play.layout.restore(board);
     for (const b of play.blocks) {
-      const layers = this.mixes ? this.mixes[b.id] : board?.blocks[b.id]?.layers;
+      const layers = this.layersFor(b.id);
       if (layers) play.setLayers(b, layers);
     }
   }
@@ -205,8 +187,10 @@ export class TowerArchive {
     this.recent = recent;
     if (block || remove) this.history = history;
     if (block) {
-      play.stopVoice(block,true);
-      play.setLayers(block,next);
+      if (play.setLayers) {
+        play.stopVoice(block,true);
+        play.setLayers(block,next);
+      } else block.layers=mixes[block.id];
       this.heard(block,true);
     }
     // Active sources own their buffers. Don't pin an extra 15 seconds of

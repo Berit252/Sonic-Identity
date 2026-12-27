@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { divePose, eye, paintEcho, paperZ } from './cover.js';
+import { divePose, eye, paintEcho, paperZ, stackedAspect } from './cover.js';
 
 const optics = /* glsl */ `
   uniform sampler2D uTitle, uEcho;
@@ -221,17 +221,17 @@ const crystal = /* glsl */ `
     ink = behindTitle(ink, uv);
     float facet = smoothstep(.24,.94,edge);
     vec2 bounceUV = flatUV - delta*.26 + vec2(.0,.025);
-    if (uAspect < .94) {
+    if (uAspect < ${stackedAspect}) {
       // The stacked title lies above and below the drop. Its return
       // reflection enters the rim from those two directions.
       bounceUV = center() + vec2(-.38*vRadius.x, .336*vRadius.y)
         + .103*normal.xy + .025*reflection.yx;
     }
-    vec3 bounce = disperse(bounceUV, -spread*1.6 + (uAspect < .94 ? .027 * reflection.xy : vec2(0.)));
+    vec3 bounce = disperse(bounceUV, -spread*1.6 + (uAspect < ${stackedAspect} ? .027 * reflection.xy : vec2(0.)));
     vec3 base = mix(vec3(.035,.013,.021),vec3(.116,.10,.084),.5+.5*normal.y);
     vec3 light = studio(reflection,fresnel);
     vec3 color = base + ink*(.94-.30*edge) + light;
-    color += bounce*(uAspect < .94 ? .52 + .19*facet : .034 + .4*facet);
+    color += bounce*(uAspect < ${stackedAspect} ? .52 + .19*facet : .034 + .4*facet);
     // Grazing light changes colour as it travels along the curved rim.
     float path = dot(reflection,vec3(6.,4.,2.)) + 8.*cosI;
     vec3 fire = .5 + .5*cos(path + vec3(0.,2.094,4.188));
